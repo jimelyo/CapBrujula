@@ -4,3 +4,6 @@
 .freebuff/
 keystore/
 *.jks
+
+# Archivos fuente oficiales (solo locales)
+Secci*n/
