@@ -180,6 +180,10 @@ fn setup_fonts(ctx: &egui::Context) {
 struct Persisted {
     history: Vec<HistoryEntry>,
     failed: Vec<u32>,
+    /// Partidas empezadas y no terminadas, para continuarlas después.
+    saved_games: Vec<SavedGame>,
+    /// Preguntas guardadas para repasar después.
+    saved_questions: Vec<u32>,
     immediate: bool,
     /// None = usar el tema del sistema; Some("dark") / Some("light") = elegido con el botón.
     theme: Option<String>,
@@ -199,6 +203,24 @@ struct HistoryEntry {
     passed: bool,
 }
 
+#[derive(Serialize, Deserialize, Clone)]
+struct SavedGame {
+    key: i64,
+    ts: i64,
+    title: String,
+    kind: String,
+    qids: Vec<u32>,
+    #[serde(default)]
+    answers: Vec<Option<u8>>,
+    scoring: usize,
+    time_limit_secs: u64,
+    elapsed_secs: u64,
+    #[serde(default)]
+    cur: usize,
+    #[serde(default)]
+    immediate: bool,
+}
+
 // ---------------------------------------------------------------------------
 // App state
 // ---------------------------------------------------------------------------
@@ -209,6 +231,7 @@ enum Screen {
     Session,
     Result,
     History,
+    SavedGames,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -349,6 +372,7 @@ enum SessionKind {
     Exam(ExamType, Modality),
     Practice,
     Review,
+    Saved,
 }
 
 impl SessionKind {
@@ -357,6 +381,31 @@ impl SessionKind {
             Self::Exam(_, _) => "Simulacro",
             Self::Practice => "Práctica",
             Self::Review => "Repaso",
+            Self::Saved => "Guardadas",
+        }
+    }
+    fn key(self) -> String {
+        match self {
+            Self::Exam(t, m) => format!(
+                "exam:{}:{}",
+                if t == ExamType::Viajeros { "v" } else { "m" },
+                if m == Modality::Ampliacion { "a" } else { "i" }
+            ),
+            Self::Practice => "practice".to_string(),
+            Self::Review => "review".to_string(),
+            Self::Saved => "saved".to_string(),
+        }
+    }
+    fn from_key(s: &str) -> Self {
+        let parts: Vec<&str> = s.split(':').collect();
+        match parts.as_slice() {
+            ["exam", t, m] => Self::Exam(
+                if *t == "v" { ExamType::Viajeros } else { ExamType::Mercancias },
+                if *m == "a" { Modality::Ampliacion } else { Modality::Inicial },
+            ),
+            ["review"] => Self::Review,
+            ["saved"] => Self::Saved,
+            _ => Self::Practice,
         }
     }
 }
@@ -377,6 +426,10 @@ struct Session {
     /// Corrección inmediata: instante en que se pasa solo a la siguiente pregunta
     /// tras acertar (2 segundos después).
     advance_at: Option<Instant>,
+    /// Identificador de la partida guardada asociada.
+    saved_key: i64,
+    /// Mostrar el mapa de preguntas.
+    show_map: bool,
 }
 
 impl Session {
@@ -403,6 +456,8 @@ impl Session {
             confirm_finish: false,
             review_all: false,
             advance_at: None,
+            saved_key: now_ts(),
+            show_map: false,
         }
     }
 }
@@ -502,6 +557,108 @@ impl CapApp {
         }
     }
 
+    /// Guarda (o actualiza) la partida en curso en la lista de partidas guardadas.
+    fn persist_current_session(&mut self) {
+        let Some(sess) = self.session.as_ref() else {
+            return;
+        };
+        let elapsed = if sess.time_limit_secs > 0 {
+            sess.started.elapsed().as_secs().min(sess.time_limit_secs)
+        } else {
+            sess.started.elapsed().as_secs()
+        };
+        let game = SavedGame {
+            key: sess.saved_key,
+            ts: now_ts(),
+            title: sess.title.clone(),
+            kind: sess.kind.key(),
+            qids: sess.qids.iter().map(|i| self.bank.questions[*i].cod).collect(),
+            answers: sess.answers.clone(),
+            scoring: sess.scoring,
+            time_limit_secs: sess.time_limit_secs,
+            elapsed_secs: elapsed,
+            cur: sess.cur,
+            immediate: sess.immediate,
+        };
+        self.persisted.saved_games.retain(|g| g.key != game.key);
+        self.persisted.saved_games.insert(0, game);
+        self.persisted.saved_games.truncate(12);
+        self.save_persisted();
+    }
+
+    fn resume_game(&mut self, key: i64) {
+        let Some(g) = self
+            .persisted
+            .saved_games
+            .iter()
+            .find(|g| g.key == key)
+            .cloned()
+        else {
+            return;
+        };
+        let mut qids = Vec::new();
+        let mut answers = Vec::new();
+        for (i, cod) in g.qids.iter().enumerate() {
+            if let Some(&idx) = self.bank.by_cod.get(cod) {
+                qids.push(idx);
+                answers.push(g.answers.get(i).copied().flatten());
+            }
+        }
+        if qids.is_empty() {
+            return;
+        }
+        let n = qids.len();
+        let mut s = Session::new(
+            g.title.clone(),
+            SessionKind::from_key(&g.kind),
+            qids,
+            g.scoring.min(n),
+            g.immediate,
+            g.time_limit_secs,
+        );
+        s.saved_key = g.key;
+        s.answers = answers;
+        s.cur = g.cur.min(n - 1);
+        let elapsed = if s.time_limit_secs > 0 {
+            g.elapsed_secs
+                .min(s.time_limit_secs.saturating_sub(1))
+        } else {
+            g.elapsed_secs
+        };
+        s.started = Instant::now()
+            .checked_sub(Duration::from_secs(elapsed))
+            .unwrap_or_else(Instant::now);
+        self.session = Some(s);
+        self.scroll_top = true;
+        self.screen = Screen::Session;
+    }
+
+    fn start_saved_questions(&mut self) {
+        let mut idx: Vec<usize> = self
+            .persisted
+            .saved_questions
+            .iter()
+            .filter_map(|c| self.bank.by_cod.get(c).copied())
+            .collect();
+        if idx.is_empty() {
+            return;
+        }
+        let mut rng = Rng::new(seed());
+        shuffle(&mut idx, &mut rng);
+        let n = idx.len();
+        self.session = Some(Session::new(
+            "Preguntas guardadas".to_string(),
+            SessionKind::Saved,
+            idx,
+            n,
+            self.persisted.immediate,
+            0,
+        ));
+        self.scroll_top = true;
+        self.screen = Screen::Session;
+        self.persist_current_session();
+    }
+
     fn pool_count(&self, t: ExamType, m: Modality) -> usize {
         self.bank
             .questions
@@ -568,6 +725,7 @@ impl CapApp {
         ));
         self.scroll_top = true;
         self.screen = Screen::Session;
+        self.persist_current_session();
     }
 
     fn start_practice(&mut self) {
@@ -600,6 +758,7 @@ impl CapApp {
         ));
         self.scroll_top = true;
         self.screen = Screen::Session;
+        self.persist_current_session();
     }
 
     fn start_review(&mut self) {
@@ -625,10 +784,12 @@ impl CapApp {
         ));
         self.scroll_top = true;
         self.screen = Screen::Session;
+        self.persist_current_session();
     }
 
     fn finish_session(&mut self) {
         let bank = self.bank;
+        let saved_key = self.session.as_ref().map(|s| s.saved_key);
         let Some(sess) = self.session.as_mut() else {
             return;
         };
@@ -679,6 +840,10 @@ impl CapApp {
         if self.persisted.history.len() > 200 {
             let excess = self.persisted.history.len() - 200;
             self.persisted.history.drain(0..excess);
+        }
+        // La partida ya está terminada: se quita de partidas guardadas.
+        if let Some(k) = saved_key {
+            self.persisted.saved_games.retain(|g| g.key != k);
         }
         self.save_persisted();
         self.review_only_failed = false;
@@ -806,22 +971,27 @@ impl CapApp {
                         return;
                     }
                 }
+                if self.screen == Screen::Session {
+                    self.persist_current_session();
+                }
                 self.session = None;
                 self.scroll_top = true;
                 self.screen = Screen::Home;
             }
-            Screen::Practice | Screen::History | Screen::Result => {
+            Screen::Practice | Screen::History | Screen::Result | Screen::SavedGames => {
                 self.scroll_top = true;
                 self.screen = Screen::Home;
             }
         }
     }
 
-    /// Botón para borrar a la vez los fallos guardados y el historial, con confirmación.
+    /// Botón para borrar a la vez los fallos, el historial, las preguntas guardadas y las partidas guardadas, con confirmación.
     fn render_reset_button(&mut self, ui: &mut Ui) {
         let failed_n = self.persisted.failed.len();
         let history_n = self.persisted.history.len();
-        if failed_n == 0 && history_n == 0 {
+        let saved_q_n = self.persisted.saved_questions.len();
+        let saved_g_n = self.persisted.saved_games.len();
+        if failed_n == 0 && history_n == 0 && saved_q_n == 0 && saved_g_n == 0 {
             return;
         }
         ui.add_space(12.0);
@@ -830,8 +1000,8 @@ impl CapApp {
                 ui.set_width(ui.available_width());
                 ui.label(mtext(
                     format!(
-                        "¿Borrar {} fallos guardados y {} tests del historial? No se puede deshacer.",
-                        failed_n, history_n
+                        "¿Borrar todo? Se borrarán {} fallos, {} tests del historial, {} preguntas guardadas y {} partidas guardadas. No se puede deshacer.",
+                        failed_n, history_n, saved_q_n, saved_g_n
                     ),
                     13.0,
                     c_text(),
@@ -843,6 +1013,8 @@ impl CapApp {
                     if paint_button(ui, bw, 42.0, "Sí, borrar todo", c_red(), Color32::WHITE, None, 12, 13.5, true).clicked() {
                         self.persisted.failed.clear();
                         self.persisted.history.clear();
+                        self.persisted.saved_questions.clear();
+                        self.persisted.saved_games.clear();
                         self.history_confirm_clear = false;
                         self.reset_confirm = false;
                         self.save_persisted();
@@ -908,6 +1080,8 @@ impl CapApp {
         let mut menu_click: Option<usize> = None;
         let failed_n = self.persisted.failed.len();
         let history_n = self.persisted.history.len();
+        let saved_q_n = self.persisted.saved_questions.len();
+        let saved_g_n = self.persisted.saved_games.len();
 
         let wide = w >= 860.0;
         if wide {
@@ -934,7 +1108,7 @@ impl CapApp {
                         ui.add_space(14.0);
                         start_block(ui, sel_type, sel_mod, &mut start);
                         ui.add_space(16.0);
-                        if let Some(i) = menu_card(ui, failed_n, history_n) {
+                        if let Some(i) = menu_card(ui, failed_n, saved_q_n, saved_g_n, history_n) {
                             menu_click = Some(i);
                         }
                         self.render_reset_button(ui);
@@ -949,7 +1123,7 @@ impl CapApp {
             ui.add_space(14.0);
             start_block(ui, sel_type, sel_mod, &mut start);
             ui.add_space(16.0);
-            menu_click = menu_card(ui, failed_n, history_n);
+            menu_click = menu_card(ui, failed_n, saved_q_n, saved_g_n, history_n);
             self.render_reset_button(ui);
             footer_note(ui);
         }
@@ -969,7 +1143,9 @@ impl CapApp {
             match i {
                 0 => self.screen = Screen::Practice,
                 1 => self.start_review(),
-                2 => self.screen = Screen::History,
+                2 => self.start_saved_questions(),
+                3 => self.screen = Screen::SavedGames,
+                4 => self.screen = Screen::History,
                 _ => {}
             }
         }
@@ -1109,6 +1285,8 @@ impl CapApp {
             }
         }
         let mut answer_record: Option<(u32, bool)> = None;
+        let mut dirty = false;
+        let saved_cods: Vec<u32> = self.persisted.saved_questions.clone();
         let w = ui.available_width();
         let letter = ["A", "B", "C", "D"];
         let elapsed = sess.started.elapsed().as_secs();
@@ -1122,8 +1300,26 @@ impl CapApp {
             if paint_button(ui, 86.0, 38.0, "< Salir", c_card(), c_text(), Some(c_border()), 12, 13.5, true).clicked() {
                 action = SessionAction::Exit;
             }
+            let map_open = sess.show_map;
+            if paint_button(
+                ui,
+                82.0,
+                38.0,
+                "Mapa",
+                if map_open { c_green_bg() } else { c_card() },
+                if map_open { c_green() } else { c_text() },
+                Some(if map_open { c_green_line() } else { c_border() }),
+                12,
+                13.0,
+                true,
+            )
+            .on_hover_text("Mapa de las preguntas")
+            .clicked()
+            {
+                sess.show_map = !sess.show_map;
+            }
             let timer_w = 96.0;
-            let title_w = (w - 86.0 - timer_w - 16.0).max(40.0);
+            let title_w = (w - 86.0 - 82.0 - timer_w - 24.0).max(40.0);
             ui.allocate_ui_with_layout(
                 vec2(title_w, 38.0),
                 egui::Layout::left_to_right(egui::Align::Center),
@@ -1191,6 +1387,8 @@ impl CapApp {
         let revealed = sess.immediate && answered_opt.is_some();
         let q_place = q.section.place();
         let q_title = objective_title(q.objective);
+        let q_saved = saved_cods.contains(&q.cod);
+        let mut toggle_saved = false;
 
         surface(c_card(), 20, 20, Stroke::new(1.0, c_border())).show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -1206,6 +1404,28 @@ impl CapApp {
                     );
                 }
             });
+            ui.add_space(8.0);
+            let save_label = if q_saved {
+                "★ Guardada para repasar"
+            } else {
+                "☆ Guardar para repasar"
+            };
+            if paint_button(
+                ui,
+                210.0,
+                34.0,
+                save_label,
+                if q_saved { c_amber_bg() } else { c_soft() },
+                if q_saved { c_amber() } else { c_text() },
+                Some(if q_saved { c_amber_line() } else { c_border() }),
+                10,
+                12.5,
+                true,
+            )
+            .clicked()
+            {
+                toggle_saved = true;
+            }
             ui.add_space(10.0);
             ui.label(mtext(&q.text, 17.5, c_navy()));
             ui.add_space(16.0);
@@ -1236,6 +1456,7 @@ impl CapApp {
                         }
                     }
                     answer_record = Some((q.cod, i as u8 == q.answer));
+                    dirty = true;
                 }
                 ui.add_space(8.0);
             }
@@ -1290,6 +1511,8 @@ impl CapApp {
             }
         });
 
+        let q_cod = q.cod;
+
         // Footer
         ui.add_space(12.0);
         if sess.immediate {
@@ -1318,8 +1541,22 @@ impl CapApp {
                     ));
                 }
             } else {
+                let is_last = cur + 1 >= total;
+                let label = if is_last {
+                    "Ver resultados"
+                } else {
+                    "Siguiente sin responder >"
+                };
+                if paint_button(ui, w, 46.0, label, c_card(), c_text(), Some(c_border()), 13, 14.0, true).clicked() {
+                    if is_last {
+                        action = SessionAction::Finish;
+                    } else {
+                        action = SessionAction::Goto(cur + 1);
+                    }
+                }
+                ui.add_space(6.0);
                 ui.label(rtext(
-                    "Selecciona una respuesta. La corrección es inmediata.",
+                    "Selecciona una respuesta o pasa a la siguiente sin responder. La corrección es inmediata.",
                     12.5,
                     c_muted(),
                 ));
@@ -1375,39 +1612,9 @@ impl CapApp {
             });
 
             ui.add_space(14.0);
-            surface(c_card(), 14, 18, Stroke::new(1.0, c_border())).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.label(rtext("Navegación rápida", 12.0, c_muted()));
-                ui.add_space(6.0);
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                    for i in 0..total {
-                        let (rect, r) = ui.allocate_exact_size(vec2(30.0, 28.0), Sense::click());
-                        let p = ui.painter_at(rect);
-                        let (fill, tc, st) = if i == cur {
-                            (c_green(), Color32::WHITE, Stroke::NONE)
-                        } else if sess.answers[i].is_some() {
-                            (c_green_bg(), c_green(), Stroke::NONE)
-                        } else {
-                            (c_soft(), c_muted(), Stroke::new(1.0, c_border()))
-                        };
-                        p.rect(rect, CornerRadius::same(8), fill, st, StrokeKind::Inside);
-                        p.text(
-                            rect.center(),
-                            Align2::CENTER_CENTER,
-                            format!("{}", i + 1),
-                            f_semi(11.0),
-                            tc,
-                        );
-                        if r.hovered() {
-                            ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
-                        }
-                        if r.clicked() {
-                            action = SessionAction::Goto(i);
-                        }
-                    }
-                });
-            });
+            if let Some(i) = question_map(ui, sess, bank, &saved_cods) {
+                action = SessionAction::Goto(i);
+            }
 
             if sess.confirm_finish && !time_up {
                 let unanswered = sess.answers.iter().filter(|a| a.is_none()).count();
@@ -1436,6 +1643,14 @@ impl CapApp {
             }
         }
 
+        // Mapa de preguntas en corrección inmediata (se abre con el botón «Mapa»).
+        if sess.immediate && sess.show_map {
+            ui.add_space(14.0);
+            if let Some(i) = question_map(ui, sess, bank, &saved_cods) {
+                action = SessionAction::Goto(i);
+            }
+        }
+
         if time_up {
             action = SessionAction::Finish;
         } else if auto_next && matches!(action, SessionAction::None) {
@@ -1446,8 +1661,20 @@ impl CapApp {
             }
         }
 
+        let action_goto = matches!(action, SessionAction::Goto(_));
+        let action_ends = matches!(action, SessionAction::Finish | SessionAction::Exit);
+        if toggle_saved {
+            if let Some(pos) = self.persisted.saved_questions.iter().position(|c| *c == q_cod) {
+                self.persisted.saved_questions.remove(pos);
+            } else {
+                self.persisted.saved_questions.push(q_cod);
+            }
+            self.save_persisted();
+        }
         match action {
             SessionAction::Exit => {
+                // Guarda la partida antes de salir para poder continuarla después.
+                self.persist_current_session();
                 self.session = None;
                 self.scroll_top = true;
                 self.screen = Screen::Home;
@@ -1464,6 +1691,9 @@ impl CapApp {
                 self.finish_session();
             }
             SessionAction::None => {}
+        }
+        if !action_ends && self.session.is_some() && (dirty || action_goto) {
+            self.persist_current_session();
         }
 
         // En corrección inmediata se guarda el fallo o el acierto al responder,
@@ -1713,6 +1943,87 @@ impl CapApp {
         }
     }
 
+    fn render_saved_games(&mut self, ui: &mut Ui) {
+        if top_bar(ui, "Partidas guardadas") {
+            self.scroll_top = true;
+            self.screen = Screen::Home;
+            return;
+        }
+        ui.add_space(12.0);
+        if self.persisted.saved_games.is_empty() {
+            surface(c_card(), 20, 20, Stroke::new(1.0, c_border())).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(btext("No hay partidas guardadas", 17.0, c_navy()));
+                ui.add_space(6.0);
+                ui.label(rtext(
+                    "Cuando empieces un simulacro, una práctica o un repaso, se guarda solo. Si sales antes de terminar, puedes continuarlo desde aquí.",
+                    13.0,
+                    c_muted(),
+                ));
+            });
+            return;
+        }
+        ui.label(rtext(
+            format!(
+                "{} partidas guardadas en este dispositivo. Se guardan solas mientras haces el test.",
+                self.persisted.saved_games.len()
+            ),
+            12.5,
+            c_muted(),
+        ));
+        ui.add_space(8.0);
+        let entries: Vec<SavedGame> = self.persisted.saved_games.clone();
+        let mut resume: Option<i64> = None;
+        let mut delete: Option<i64> = None;
+        for g in &entries {
+            let total = g.qids.len();
+            let answered = g.answers.iter().filter(|a| a.is_some()).count();
+            surface(c_card(), 16, 16, Stroke::new(1.0, c_border())).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(stext(&g.title, 14.0, c_navy()));
+                ui.add_space(2.0);
+                ui.label(rtext(
+                    format!(
+                        "{} de {} contestadas · guardada el {} · pregunta {}",
+                        answered,
+                        total,
+                        fmt_date(g.ts),
+                        (g.cur + 1).min(total.max(1))
+                    ),
+                    12.0,
+                    c_muted(),
+                ));
+                if g.time_limit_secs > 0 {
+                    let left = g.time_limit_secs.saturating_sub(g.elapsed_secs);
+                    ui.label(rtext(
+                        format!("Tiempo restante: {}", fmt_time(left)),
+                        12.0,
+                        c_muted(),
+                    ));
+                }
+                ui.add_space(8.0);
+                let bw = ((ui.available_width() - 8.0) / 2.0).max(90.0);
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    if paint_button(ui, bw, 42.0, "Continuar", c_green(), Color32::WHITE, None, 12, 13.5, true).clicked() {
+                        resume = Some(g.key);
+                    }
+                    if paint_button(ui, bw, 42.0, "Borrar", c_card(), c_red(), Some(c_red_line()), 12, 13.5, true).clicked() {
+                        delete = Some(g.key);
+                    }
+                });
+            });
+            ui.add_space(10.0);
+        }
+        if let Some(k) = delete {
+            self.persisted.saved_games.retain(|g| g.key != k);
+            self.save_persisted();
+        }
+        if let Some(k) = resume {
+            self.resume_game(k);
+        }
+    }
+
     fn render_history(&mut self, ui: &mut Ui) {
         if top_bar(ui, "Historial") {
             self.scroll_top = true;
@@ -1780,6 +2091,69 @@ impl CapApp {
     }
 }
 
+/// Mapa de las preguntas: verde = contestada, ámbar = guardada para repasar,
+/// gris = sin contestar. Devuelve el índice pulsado.
+fn question_map(ui: &mut Ui, sess: &Session, bank: &Bank, saved_cods: &[u32]) -> Option<usize> {
+    let total = sess.qids.len();
+    if total == 0 {
+        return None;
+    }
+    let cur = sess.cur.min(total - 1);
+    let mut goto = None;
+    surface(c_card(), 14, 18, Stroke::new(1.0, c_border())).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.label(rtext("Mapa de las preguntas", 12.0, c_muted()));
+        ui.add_space(2.0);
+        ui.label(rtext(
+            "Verde: contestada · borde ámbar: guardada para repasar · gris: sin contestar",
+            11.0,
+            c_muted(),
+        ));
+        ui.add_space(6.0);
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+            for i in 0..total {
+                let (rect, r) = ui.allocate_exact_size(vec2(30.0, 28.0), Sense::click());
+                let p = ui.painter_at(rect);
+                let saved = bank
+                    .questions
+                    .get(sess.qids[i])
+                    .map_or(false, |q| saved_cods.contains(&q.cod));
+                let (fill, tc, st) = if i == cur {
+                    (c_green(), Color32::WHITE, Stroke::NONE)
+                } else if sess.answers.get(i).copied().flatten().is_some() {
+                    (c_green_bg(), c_green(), Stroke::NONE)
+                } else {
+                    (c_soft(), c_muted(), Stroke::new(1.0, c_border()))
+                };
+                p.rect(rect, CornerRadius::same(8), fill, st, StrokeKind::Inside);
+                if saved && i != cur {
+                    p.rect_stroke(
+                        rect,
+                        CornerRadius::same(8),
+                        Stroke::new(2.0, c_amber()),
+                        StrokeKind::Inside,
+                    );
+                }
+                p.text(
+                    rect.center(),
+                    Align2::CENTER_CENTER,
+                    format!("{}", i + 1),
+                    f_semi(11.0),
+                    tc,
+                );
+                if r.hovered() {
+                    ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+                }
+                if r.clicked() {
+                    goto = Some(i);
+                }
+            }
+        });
+    });
+    goto
+}
+
 enum SessionAction {
     None,
     Exit,
@@ -1816,7 +2190,7 @@ impl eframe::App for CapApp {
                     let max_w = match self.screen {
                         Screen::Home => 1320.0,
                         Screen::Session | Screen::Result => 940.0,
-                        Screen::Practice | Screen::History => 900.0,
+                        Screen::Practice | Screen::History | Screen::SavedGames => 900.0,
                     };
                     let w = outer.min(max_w);
                     let min_pad = if outer > 700.0 { 28.0 } else { 12.0 };
@@ -1841,6 +2215,7 @@ impl eframe::App for CapApp {
                                 Screen::Session => self.render_session(ui, ctx),
                                 Screen::Result => self.render_result(ui),
                                 Screen::History => self.render_history(ui),
+                                Screen::SavedGames => self.render_saved_games(ui),
                             }
                             ui.add_space(28.0);
                         });
@@ -2227,12 +2602,20 @@ fn choice_card(ui: &mut Ui, w: f32, h: f32, kind: ChoiceKind, selected: bool) ->
 enum MenuIcon {
     Target,
     Repeat,
+    Bookmark,
+    Save,
     Clock,
 }
 
-fn menu_card(ui: &mut Ui, failed_n: usize, history_n: usize) -> Option<usize> {
+fn menu_card(
+    ui: &mut Ui,
+    failed_n: usize,
+    saved_q_n: usize,
+    saved_g_n: usize,
+    history_n: usize,
+) -> Option<usize> {
     let w = ui.available_width();
-    let items: [(&str, String, MenuIcon, bool); 3] = [
+    let items: [(&str, String, MenuIcon, bool); 5] = [
         (
             "Practicar por objetivos",
             "Elige tema y número de preguntas".to_string(),
@@ -2248,6 +2631,26 @@ fn menu_card(ui: &mut Ui, failed_n: usize, history_n: usize) -> Option<usize> {
             },
             MenuIcon::Repeat,
             failed_n > 0,
+        ),
+        (
+            "Preguntas guardadas",
+            if saved_q_n == 0 {
+                "Marca preguntas con ☆ para repasarlas aquí".to_string()
+            } else {
+                format!("{} preguntas guardadas para repasar", saved_q_n)
+            },
+            MenuIcon::Bookmark,
+            saved_q_n > 0,
+        ),
+        (
+            "Partidas guardadas",
+            if saved_g_n == 0 {
+                "No hay tests a medias".to_string()
+            } else {
+                format!("{} partidas a medias para continuar", saved_g_n)
+            },
+            MenuIcon::Save,
+            saved_g_n > 0,
         ),
         (
             "Historial",
@@ -2798,6 +3201,28 @@ fn draw_menu_icon(p: &egui::Painter, tile: Rect, icon: MenuIcon, col: Color32) {
                 col,
                 Stroke::NONE,
             ));
+        }
+        MenuIcon::Bookmark => {
+            let pts = vec![
+                pos2(c.x - 5.5, c.y - 8.0),
+                pos2(c.x + 5.5, c.y - 8.0),
+                pos2(c.x + 5.5, c.y + 8.0),
+                pos2(c.x, c.y + 3.5),
+                pos2(c.x - 5.5, c.y + 8.0),
+            ];
+            p.add(Shape::convex_polygon(
+                vec![pts[0], pts[1], pts[2], pts[3], pts[4]],
+                col,
+                Stroke::NONE,
+            ));
+        }
+        MenuIcon::Save => {
+            let r = Rect::from_center_size(c, vec2(15.0, 15.0));
+            p.rect(r, CornerRadius::same(2), col, Stroke::NONE, StrokeKind::Inside);
+            let inner = Rect::from_min_size(pos2(r.min.x + 3.0, r.min.y + 2.0), vec2(9.0, 5.0));
+            p.rect_filled(inner, CornerRadius::same(1), c_green_bg());
+            let bottom = Rect::from_min_size(pos2(r.min.x + 3.5, r.min.y + 9.5), vec2(8.0, 4.0));
+            p.rect_filled(bottom, CornerRadius::same(1), c_green_bg());
         }
         MenuIcon::Clock => {
             p.circle_stroke(c, 8.0, Stroke::new(2.0, col));

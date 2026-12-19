@@ -10,8 +10,8 @@ Funciona en **Android** y **Windows**.
 
 ## Descargar
 
-- **Windows (x64)**: [CapBrujula-Windows-x64.exe](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.10/CapBrujula-Windows-x64.exe)
-- **Android (arm64)**: [CapBrujula-Android-arm64.apk](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.10/CapBrujula-Android-arm64.apk)
+- **Windows (x64)**: [CapBrujula-Windows-x64.exe](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.11/CapBrujula-Windows-x64.exe)
+- **Android (arm64)**: [CapBrujula-Android-arm64.apk](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.11/CapBrujula-Android-arm64.apk)
 
 ## Qué hace la aplicación
 
@@ -25,13 +25,16 @@ Funciona en **Android** y **Windows**.
 - **Corrección inmediata o al finalizar**: se elige antes de empezar cada test. En corrección inmediata, al acertar pasa solo a la siguiente pregunta en 2 segundos.
 - **Practicar por objetivos**: 10, 25, 50 o todas las preguntas de cualquier objetivo.
 - **Repasar fallos**: guarda las preguntas falladas y deja repetirlas hasta acertarlas. En corrección inmediata, el fallo se guarda al responder.
+- **Partidas guardadas**: cada test se guarda solo mientras lo haces. Si sales antes de terminar, puedes continuarlo o borrarlo desde «Partidas guardadas».
+- **Preguntas guardadas para repasar**: botón ☆ en cada pregunta para marcarla y repasarla después desde «Preguntas guardadas».
+- **Botón Siguiente sin responder y mapa de preguntas**: permite saltar una pregunta sin contestar y abrir arriba el mapa de todas las preguntas para ir a cualquiera.
 - **Auto-actualización**: al iniciar comprueba si hay una versión nueva publicada en GitHub. En Windows la descarga y la instala al reiniciar; en Android abre la descarga en el navegador.
 - **Botón atrás de Android**: las teclas del móvil vuelven a la pantalla anterior igual que el botón de arriba.
 - **Compatible con Windows 10 y 11**: usa OpenGL y, si el equipo no lo admite, cambia solo a Direct3D 12.
 - **Revisión de respuestas**: solución y explicación de cada pregunta.
 - **Cronómetro, navegación rápida entre preguntas y aviso de preguntas en blanco** antes de finalizar.
 - **Historial local** de resultados, nota, aciertos, errores, en blanco, tiempo y modo de corrección. Los datos se guardan solo en el dispositivo.
-- **Resetear fallos e historial**: botón con confirmación para borrar de una vez las preguntas falladas guardadas y todo el historial.
+- **Resetear fallos e historial**: botón con confirmación para borrar de una vez las preguntas falladas, el historial, las preguntas guardadas y las partidas guardadas.
 - **Tema claro y oscuro**: por defecto sigue el tema del sistema; el botón ☀/🌙 permite cambiarlo y guarda la elección.
 - **Interfaz adaptable** a ventanas estrechas (móvil) y anchas (escritorio), con logo propio.
 
