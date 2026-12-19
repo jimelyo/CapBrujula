@@ -10,8 +10,8 @@ Funciona en **Android** y **Windows**.
 
 ## Descargar
 
-- **Windows (x64)**: [CapBrujula-Windows-x64.exe](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.9/CapBrujula-Windows-x64.exe)
-- **Android (arm64)**: [CapBrujula-Android-arm64.apk](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.9/CapBrujula-Android-arm64.apk)
+- **Windows (x64)**: [CapBrujula-Windows-x64.exe](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.10/CapBrujula-Windows-x64.exe)
+- **Android (arm64)**: [CapBrujula-Android-arm64.apk](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.10/CapBrujula-Android-arm64.apk)
 
 ## Qué hace la aplicación
 
@@ -31,6 +31,7 @@ Funciona en **Android** y **Windows**.
 - **Revisión de respuestas**: solución y explicación de cada pregunta.
 - **Cronómetro, navegación rápida entre preguntas y aviso de preguntas en blanco** antes de finalizar.
 - **Historial local** de resultados, nota, aciertos, errores, en blanco, tiempo y modo de corrección. Los datos se guardan solo en el dispositivo.
+- **Resetear fallos e historial**: botón con confirmación para borrar de una vez las preguntas falladas guardadas y todo el historial.
 - **Tema claro y oscuro**: por defecto sigue el tema del sistema; el botón ☀/🌙 permite cambiarlo y guarda la elección.
 - **Interfaz adaptable** a ventanas estrechas (móvil) y anchas (escritorio), con logo propio.
 

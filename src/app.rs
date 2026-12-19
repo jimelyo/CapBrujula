@@ -432,6 +432,7 @@ pub struct CapApp {
     scroll_top: bool,
     review_only_failed: bool,
     history_confirm_clear: bool,
+    reset_confirm: bool,
     logo: egui::TextureHandle,
     update: UpdateHandle,
 }
@@ -487,6 +488,7 @@ impl CapApp {
             scroll_top: false,
             review_only_failed: false,
             history_confirm_clear: false,
+            reset_confirm: false,
             update: update::start_check(cc.egui_ctx.clone()),
         }
     }
@@ -815,6 +817,49 @@ impl CapApp {
         }
     }
 
+    /// Botón para borrar a la vez los fallos guardados y el historial, con confirmación.
+    fn render_reset_button(&mut self, ui: &mut Ui) {
+        let failed_n = self.persisted.failed.len();
+        let history_n = self.persisted.history.len();
+        if failed_n == 0 && history_n == 0 {
+            return;
+        }
+        ui.add_space(12.0);
+        if self.reset_confirm {
+            surface(c_red_bg(), 14, 16, Stroke::new(1.0, c_red_line())).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(mtext(
+                    format!(
+                        "¿Borrar {} fallos guardados y {} tests del historial? No se puede deshacer.",
+                        failed_n, history_n
+                    ),
+                    13.0,
+                    c_text(),
+                ));
+                ui.add_space(8.0);
+                let bw = ((ui.available_width() - 8.0) / 2.0).max(90.0);
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    if paint_button(ui, bw, 42.0, "Sí, borrar todo", c_red(), Color32::WHITE, None, 12, 13.5, true).clicked() {
+                        self.persisted.failed.clear();
+                        self.persisted.history.clear();
+                        self.history_confirm_clear = false;
+                        self.reset_confirm = false;
+                        self.save_persisted();
+                    }
+                    if paint_button(ui, bw, 42.0, "Cancelar", c_card(), c_text(), Some(c_border()), 12, 13.5, true).clicked() {
+                        self.reset_confirm = false;
+                    }
+                });
+            });
+        } else {
+            let bw = ui.available_width().min(250.0);
+            if paint_button(ui, bw, 40.0, "Resetear fallos e historial", c_card(), c_red(), Some(c_red_line()), 12, 13.0, true).clicked() {
+                self.reset_confirm = true;
+            }
+        }
+    }
+
     fn render_home(&mut self, ui: &mut Ui) {
         let w = ui.available_width();
 
@@ -892,6 +937,7 @@ impl CapApp {
                         if let Some(i) = menu_card(ui, failed_n, history_n) {
                             menu_click = Some(i);
                         }
+                        self.render_reset_button(ui);
                         footer_note(ui);
                     },
                 );
@@ -904,6 +950,7 @@ impl CapApp {
             start_block(ui, sel_type, sel_mod, &mut start);
             ui.add_space(16.0);
             menu_click = menu_card(ui, failed_n, history_n);
+            self.render_reset_button(ui);
             footer_note(ui);
         }
 
@@ -1684,6 +1731,7 @@ impl CapApp {
                     c_muted(),
                 ));
             });
+            self.render_reset_button(ui);
             return;
         }
         let m = self.persisted.history.len();
@@ -1722,6 +1770,7 @@ impl CapApp {
             self.save_persisted();
             return;
         }
+        self.render_reset_button(ui);
         ui.add_space(12.0);
         let entries: Vec<HistoryEntry> = self.persisted.history.iter().rev().cloned().collect();
         for e in &entries {
