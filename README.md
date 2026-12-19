@@ -1,8 +1,17 @@
-# CapBrujula · Exámenes de conductores profesionales
+<p align="center">
+  <img src="assets/logo.png" alt="Logo de CapBrujula" width="320">
+</p>
+
+<h1 align="center">CapBrujula · Exámenes de conductores profesionales</h1>
 
 Aplicación para preparar los exámenes oficiales del **Certificado de Aptitud Profesional (CAP)** de España, en las modalidades de **Mercancías** y **Viajeros**.
 
 Funciona en **Android** y **Windows**.
+
+## Descargar
+
+- **Windows (x64)**: [CapBrujula-Windows-x64.exe](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.0/CapBrujula-Windows-x64.exe)
+- **Android (arm64)**: [CapBrujula-Android-arm64.apk](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.0/CapBrujula-Android-arm64.apk)
 
 ## Qué hace la aplicación
 
