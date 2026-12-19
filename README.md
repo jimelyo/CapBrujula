@@ -31,6 +31,11 @@ Funciona en **Android** y **Windows**.
 - **Tema claro y oscuro**: por defecto sigue el tema del sistema; el botón ☀/🌙 permite cambiarlo y guarda la elección.
 - **Interfaz adaptable** a ventanas estrechas (móvil) y anchas (escritorio), con logo propio.
 
-## Aviso
+###🚨📢🔔⚠️  Aviso  🚨📢🔔⚠️.
 
-Las preguntas publicadas por el Ministerio de Transportes tienen solo efectos informativos y pueden ser revisadas o ampliadas. Esta aplicación es una herramienta de estudio no oficial.
+# Las preguntas publicadas por el Ministerio de Transportes tienen solo efectos informativos y pueden ser revisadas o ampliadas. Esta aplicación es una herramienta de estudio no oficial.
+
+## Fuente de datos
+
+**Preguntas procedentes del portal público del Ministerio de Transportes y Movilidad Sostenible (edición marzo 2026):**
+https://www.transportes.gob.es/transporte-terrestre/examenes-y-formacion/examenes-de-formacion-de-conductores-profesionales-cap
