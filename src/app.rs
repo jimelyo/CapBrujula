@@ -9,6 +9,7 @@ use eframe::egui::{
 use serde::{Deserialize, Serialize};
 
 use crate::data::{bank, key_label, objective_title, Bank, Section, OBJECTIVES};
+use crate::update::{self, UpdateHandle, UpdateState};
 
 // ---------------------------------------------------------------------------
 // Palette: tema claro y tema oscuro (el tema oscuro se activa con el botón)
@@ -373,6 +374,9 @@ struct Session {
     elapsed_secs: u64,
     confirm_finish: bool,
     review_all: bool,
+    /// Corrección inmediata: instante en que se pasa solo a la siguiente pregunta
+    /// tras acertar (2 segundos después).
+    advance_at: Option<Instant>,
 }
 
 impl Session {
@@ -398,9 +402,13 @@ impl Session {
             elapsed_secs: 0,
             confirm_finish: false,
             review_all: false,
+            advance_at: None,
         }
     }
 }
+
+/// Milisegundos que se muestra una respuesta correcta antes de pasar a la siguiente.
+const AUTO_NEXT_MS: u64 = 2000;
 
 struct Group {
     title: String,
@@ -425,6 +433,7 @@ pub struct CapApp {
     review_only_failed: bool,
     history_confirm_clear: bool,
     logo: egui::TextureHandle,
+    update: UpdateHandle,
 }
 
 impl CapApp {
@@ -478,6 +487,7 @@ impl CapApp {
             scroll_top: false,
             review_only_failed: false,
             history_confirm_clear: false,
+            update: update::start_check(cc.egui_ctx.clone()),
         }
     }
 
@@ -602,7 +612,6 @@ impl CapApp {
         }
         let mut rng = Rng::new(seed());
         shuffle(&mut idx, &mut rng);
-        idx.truncate(100);
         let n = idx.len();
         self.session = Some(Session::new(
             "Repaso de fallos".to_string(),
@@ -676,6 +685,136 @@ impl CapApp {
     }
 
     // -- screens ------------------------------------------------------------
+    fn render_update_banner(&mut self, ui: &mut Ui) {
+        let state = match self.update.lock() {
+            Ok(g) => g.clone(),
+            Err(_) => return,
+        };
+        let set_state = |s: UpdateState| {
+            if let Ok(mut g) = self.update.lock() {
+                *g = s;
+            }
+        };
+        match state {
+            UpdateState::None => {}
+            UpdateState::Downloading { version } => {
+                ui.add_space(14.0);
+                surface(c_soft(), 14, 16, Stroke::new(1.0, c_border())).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(stext(format!("Descargando la versión {}…", version), 13.5, c_navy()));
+                    ui.add_space(2.0);
+                    ui.label(rtext(
+                        "La actualización se prepara sola en segundo plano.",
+                        12.0,
+                        c_muted(),
+                    ));
+                });
+            }
+            UpdateState::Ready { version, file, html_url } => {
+                ui.add_space(14.0);
+                surface(c_green_tint(), 14, 16, Stroke::new(1.0, c_green_line())).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(stext(format!("Nueva versión {} descargada", version), 14.0, c_green()));
+                    ui.add_space(2.0);
+                    ui.label(rtext(
+                        "Pulsa «Reiniciar y actualizar» para instalar la nueva versión.",
+                        12.5,
+                        c_text(),
+                    ));
+                    ui.add_space(10.0);
+                    let bw = ((ui.available_width() - 8.0) / 2.0).max(90.0);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        if paint_button(ui, bw, 42.0, "Reiniciar y actualizar", c_green(), Color32::WHITE, None, 12, 13.5, true).clicked() {
+                            if update::apply_update(&file, &html_url) {
+                                std::process::exit(0);
+                            }
+                            set_state(UpdateState::Failed {
+                                version: version.clone(),
+                                html_url: html_url.clone(),
+                            });
+                        }
+                        if paint_button(ui, bw, 42.0, "Más tarde", c_card(), c_text(), Some(c_border()), 12, 13.5, true).clicked() {
+                            set_state(UpdateState::None);
+                        }
+                    });
+                });
+            }
+            UpdateState::Available { version, url, html_url } => {
+                ui.add_space(14.0);
+                surface(c_green_tint(), 14, 16, Stroke::new(1.0, c_green_line())).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(stext(format!("Nueva versión {} disponible", version), 14.0, c_green()));
+                    ui.add_space(2.0);
+                    ui.label(rtext(
+                        "Pulsa «Descargar» para abrir la descarga en el navegador.",
+                        12.5,
+                        c_text(),
+                    ));
+                    ui.add_space(10.0);
+                    let bw = ((ui.available_width() - 8.0) / 2.0).max(90.0);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        if paint_button(ui, bw, 42.0, "Descargar", c_green(), Color32::WHITE, None, 12, 13.5, true).clicked() {
+                            update::open_url(if url.is_empty() { &html_url } else { &url });
+                        }
+                        if paint_button(ui, bw, 42.0, "Más tarde", c_card(), c_text(), Some(c_border()), 12, 13.5, true).clicked() {
+                            set_state(UpdateState::None);
+                        }
+                    });
+                });
+            }
+            UpdateState::Failed { version, html_url } => {
+                ui.add_space(14.0);
+                surface(c_amber_bg(), 14, 16, Stroke::new(1.0, c_amber_line())).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(stext(format!("Nueva versión {} disponible", version), 14.0, c_amber()));
+                    ui.add_space(2.0);
+                    ui.label(rtext(
+                        "No se pudo descargar automáticamente. Puedes descargarla desde la página de GitHub.",
+                        12.5,
+                        c_text(),
+                    ));
+                    ui.add_space(10.0);
+                    let bw = ((ui.available_width() - 8.0) / 2.0).max(90.0);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        if paint_button(ui, bw, 42.0, "Abrir descarga", c_amber(), Color32::WHITE, None, 12, 13.5, true).clicked() {
+                            update::open_url(&html_url);
+                        }
+                        if paint_button(ui, bw, 42.0, "Más tarde", c_card(), c_text(), Some(c_border()), 12, 13.5, true).clicked() {
+                            set_state(UpdateState::None);
+                        }
+                    });
+                });
+            }
+        }
+    }
+
+    /// Botón atrás de Android: vuelve a la pantalla anterior igual que "< Volver" / "< Salir".
+    fn navigate_back(&mut self, ctx: &egui::Context) {
+        match self.screen {
+            Screen::Home => {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+            Screen::Session => {
+                if let Some(s) = self.session.as_mut() {
+                    if s.confirm_finish {
+                        s.confirm_finish = false;
+                        return;
+                    }
+                }
+                self.session = None;
+                self.scroll_top = true;
+                self.screen = Screen::Home;
+            }
+            Screen::Practice | Screen::History | Screen::Result => {
+                self.scroll_top = true;
+                self.screen = Screen::Home;
+            }
+        }
+    }
+
     fn render_home(&mut self, ui: &mut Ui) {
         let w = ui.available_width();
 
@@ -713,6 +852,7 @@ impl CapApp {
                 .corner_radius(CornerRadius::same(16));
             ui.put(rect, logo);
         });
+        self.render_update_banner(ui);
         ui.add_space(18.0);
 
         let mut sel_type = self.home_type;
@@ -910,6 +1050,18 @@ impl CapApp {
         }
         ctx.request_repaint_after(Duration::from_millis(500));
         let cur = sess.cur.min(total - 1);
+        // Auto-avance: tras acertar en corrección inmediata se espera 2 segundos.
+        let mut auto_next = false;
+        if let Some(t) = sess.advance_at {
+            let now = Instant::now();
+            if now >= t {
+                sess.advance_at = None;
+                auto_next = true;
+            } else {
+                ctx.request_repaint_after(t - now);
+            }
+        }
+        let mut answer_record: Option<(u32, bool)> = None;
         let w = ui.available_width();
         let letter = ["A", "B", "C", "D"];
         let elapsed = sess.started.elapsed().as_secs();
@@ -1028,6 +1180,15 @@ impl CapApp {
                 let resp = option_row(ui, letter[i], &q.options[i], style, !revealed && !time_up);
                 if resp.clicked() {
                     sess.answers[cur] = Some(i as u8);
+                    if sess.immediate {
+                        if i as u8 == q.answer {
+                            sess.advance_at = Some(Instant::now() + Duration::from_millis(AUTO_NEXT_MS));
+                            ctx.request_repaint_after(Duration::from_millis(AUTO_NEXT_MS));
+                        } else {
+                            sess.advance_at = None;
+                        }
+                    }
+                    answer_record = Some((q.cod, i as u8 == q.answer));
                 }
                 ui.add_space(8.0);
             }
@@ -1085,7 +1246,7 @@ impl CapApp {
         // Footer
         ui.add_space(12.0);
         if sess.immediate {
-            if answered_opt.is_some() || time_up {
+            if sess.answers[cur].is_some() || time_up {
                 let is_last = cur + 1 >= total;
                 let label = if is_last || time_up { "Ver resultados" } else { "Siguiente pregunta >" };
                 if paint_button(ui, w, 52.0, label, c_green(), Color32::WHITE, None, 14, 15.5, true).clicked() {
@@ -1094,6 +1255,20 @@ impl CapApp {
                     } else {
                         action = SessionAction::Goto(cur + 1);
                     }
+                }
+                if let Some(t) = sess.advance_at {
+                    let left = t.saturating_duration_since(Instant::now()).as_millis() as u64;
+                    let secs = ((left + 999) / 1000).max(1);
+                    ui.add_space(6.0);
+                    ui.label(rtext(
+                        if is_last {
+                            format!("Respuesta correcta. Resultados en {} s…", secs)
+                        } else {
+                            format!("Respuesta correcta. Siguiente pregunta en {} s…", secs)
+                        },
+                        12.0,
+                        c_muted(),
+                    ));
                 }
             } else {
                 ui.label(rtext(
@@ -1216,6 +1391,12 @@ impl CapApp {
 
         if time_up {
             action = SessionAction::Finish;
+        } else if auto_next && matches!(action, SessionAction::None) {
+            if cur + 1 >= total {
+                action = SessionAction::Finish;
+            } else {
+                action = SessionAction::Goto(cur + 1);
+            }
         }
 
         match action {
@@ -1228,6 +1409,7 @@ impl CapApp {
                 if let Some(s) = self.session.as_mut() {
                     s.cur = i.min(s.qids.len().saturating_sub(1));
                     s.confirm_finish = false;
+                    s.advance_at = None;
                 }
                 self.scroll_top = true;
             }
@@ -1235,6 +1417,24 @@ impl CapApp {
                 self.finish_session();
             }
             SessionAction::None => {}
+        }
+
+        // En corrección inmediata se guarda el fallo o el acierto al responder,
+        // aunque el test no llegue a finalizarse.
+        if let Some((cod, correct)) = answer_record {
+            let changed = if correct {
+                let before = self.persisted.failed.len();
+                self.persisted.failed.retain(|c| *c != cod);
+                self.persisted.failed.len() != before
+            } else if !self.persisted.failed.contains(&cod) {
+                self.persisted.failed.push(cod);
+                true
+            } else {
+                false
+            };
+            if changed {
+                self.save_persisted();
+            }
         }
     }
 
@@ -1540,6 +1740,11 @@ enum SessionAction {
 
 impl eframe::App for CapApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // Botón atrás del móvil en Android (egui-winit lo entrega como Escape).
+        #[cfg(target_os = "android")]
+        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            self.navigate_back(ctx);
+        }
         // Si el usuario no ha elegido tema, se usa el tema del sistema (y se actualiza si cambia).
         if self.persisted.theme.is_none() {
             if let Some(sys) = ctx.system_theme() {

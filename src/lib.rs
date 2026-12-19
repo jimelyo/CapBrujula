@@ -1,5 +1,6 @@
 pub mod app;
 pub mod data;
+pub mod update;
 
 use std::path::{Path, PathBuf};
 
@@ -69,7 +70,7 @@ pub fn resolve_data_dir(preferred: Option<PathBuf>) -> Option<PathBuf> {
         .find(|d| probe_writable(d))
 }
 
-fn options() -> eframe::NativeOptions {
+fn options(renderer: eframe::Renderer) -> eframe::NativeOptions {
     let mut viewport = eframe::egui::ViewportBuilder::default()
         .with_inner_size([1200.0, 800.0])
         .with_min_inner_size([360.0, 540.0])
@@ -88,18 +89,93 @@ fn options() -> eframe::NativeOptions {
     }
     eframe::NativeOptions {
         viewport,
+        renderer,
         centered: true,
         ..Default::default()
     }
 }
 
+#[cfg(windows)]
+fn show_error(msg: &str) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+    let wide: Vec<u16> = msg.encode_utf16().chain(std::iter::once(0)).collect();
+    let title: Vec<u16> = "CapBrujula".encode_utf16().chain(std::iter::once(0)).collect();
+    unsafe {
+        MessageBoxW(
+            std::ptr::null_mut(),
+            wide.as_ptr(),
+            title.as_ptr(),
+            MB_OK | MB_ICONERROR,
+        );
+    }
+}
+
+/// Texto legible de un panic capturado.
+fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
+    if let Some(s) = payload.downcast_ref::<&str>() {
+        (*s).to_string()
+    } else if let Some(s) = payload.downcast_ref::<String>() {
+        s.clone()
+    } else {
+        "Error desconocido".to_string()
+    }
+}
+
 pub fn run(data_dir: Option<PathBuf>) -> eframe::Result {
     let dir = resolve_data_dir(data_dir);
-    eframe::run_native(
-        "CapBrujula",
-        options(),
-        Box::new(move |cc| Ok(Box::new(app::CapApp::new(cc, dir)))),
-    )
+    #[cfg(windows)]
+    {
+        // Windows 10 con controladores antiguos (o sin ellos) solo ofrece OpenGL 1.1.
+        // Se intenta primero OpenGL y, si falla, se reintenta con Direct3D 12 (wgpu).
+        if std::env::var_os("WGPU_BACKEND").is_none() {
+            std::env::set_var("WGPU_BACKEND", "dx12");
+        }
+        let run_with = |renderer: eframe::Renderer| -> eframe::Result {
+            let dir = dir.clone();
+            eframe::run_native(
+                "CapBrujula",
+                options(renderer),
+                Box::new(move |cc| Ok(Box::new(app::CapApp::new(cc, dir)))),
+            )
+        };
+        // Permite forzar el renderizador para pruebas: CAPBRUJULA_RENDERER=wgpu
+        let force_wgpu = std::env::var("CAPBRUJULA_RENDERER")
+            .map(|v| v.eq_ignore_ascii_case("wgpu"))
+            .unwrap_or(false);
+        if !force_wgpu {
+            let first = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                run_with(eframe::Renderer::Glow)
+            }));
+            match first {
+                Ok(Ok(())) => return Ok(()),
+                _ => {}
+            }
+        }
+        let second = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            run_with(eframe::Renderer::Wgpu)
+        }));
+        let err_msg = match second {
+            Ok(Ok(())) => return Ok(()),
+            Ok(Err(e)) => format!("{}", e),
+            Err(p) => panic_message(p.as_ref()),
+        };
+        show_error(&format!(
+            "No se ha podido iniciar CapBrujula.\n\nDetalle: {}\n\nComprueba que el equipo tiene controladores gráficos actualizados (Direct3D 12 u OpenGL 2.0).",
+            err_msg
+        ));
+        Err(eframe::Error::AppCreation(Box::new(std::io::Error::new(
+            std::io::ErrorKind::Other,
+            err_msg,
+        ))))
+    }
+    #[cfg(not(windows))]
+    {
+        eframe::run_native(
+            "CapBrujula",
+            options(eframe::Renderer::default()),
+            Box::new(move |cc| Ok(Box::new(app::CapApp::new(cc, dir)))),
+        )
+    }
 }
 
 // ---------------------------------------------------------------------------

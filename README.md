@@ -10,8 +10,8 @@ Funciona en **Android** y **Windows**.
 
 ## Descargar
 
-- **Windows (x64)**: [CapBrujula-Windows-x64.exe](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.8/CapBrujula-Windows-x64.exe)
-- **Android (arm64)**: [CapBrujula-Android-arm64.apk](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.8/CapBrujula-Android-arm64.apk)
+- **Windows (x64)**: [CapBrujula-Windows-x64.exe](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.9/CapBrujula-Windows-x64.exe)
+- **Android (arm64)**: [CapBrujula-Android-arm64.apk](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.9/CapBrujula-Android-arm64.apk)
 
 ## Qué hace la aplicación
 
@@ -22,9 +22,12 @@ Funciona en **Android** y **Windows**.
 - **Simulacro oficial de 103 preguntas**: 75 de la parte común + 25 de la especialidad, más 3 de reserva que no puntúan. Siempre sale al menos una pregunta de cada objetivo del temario.
 - **Examen de ampliación**: 25 preguntas de la otra especialidad, también con todos sus objetivos.
 - **Puntuación oficial**: +1 por acierto, −0,5 por error, 0 en blanco. Se aprueba con 50 puntos.
-- **Corrección inmediata o al finalizar**: se elige antes de empezar cada test.
+- **Corrección inmediata o al finalizar**: se elige antes de empezar cada test. En corrección inmediata, al acertar pasa solo a la siguiente pregunta en 2 segundos.
 - **Practicar por objetivos**: 10, 25, 50 o todas las preguntas de cualquier objetivo.
-- **Repasar fallos**: guarda las preguntas falladas y deja repetirlas hasta acertarlas.
+- **Repasar fallos**: guarda las preguntas falladas y deja repetirlas hasta acertarlas. En corrección inmediata, el fallo se guarda al responder.
+- **Auto-actualización**: al iniciar comprueba si hay una versión nueva publicada en GitHub. En Windows la descarga y la instala al reiniciar; en Android abre la descarga en el navegador.
+- **Botón atrás de Android**: las teclas del móvil vuelven a la pantalla anterior igual que el botón de arriba.
+- **Compatible con Windows 10 y 11**: usa OpenGL y, si el equipo no lo admite, cambia solo a Direct3D 12.
 - **Revisión de respuestas**: solución y explicación de cada pregunta.
 - **Cronómetro, navegación rápida entre preguntas y aviso de preguntas en blanco** antes de finalizar.
 - **Historial local** de resultados, nota, aciertos, errores, en blanco, tiempo y modo de corrección. Los datos se guardan solo en el dispositivo.
