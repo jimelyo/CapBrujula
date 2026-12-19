@@ -1,0 +1,2701 @@
+COD: 66406
+
+¿Cuál de las siguientes es un tipo de radiación?
+
+A Radiaciones alfa.
+
+B Radiaciones beta.
+
+C Radiaciones gamma.
+
+D Todas las anteriores.
+
+RESPUESTA: D
+
+NORMA: Las radiaciones. Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Las radiaciones. Consejo de Seguridad Nuclear
+
+
+
+COD: 66407
+
+Son radiaciones ionizantes:
+
+A las que, debido a la energía que transportan, pueden arrancar electrones de los átomos circundantes.
+
+B las radiaciones electromagnéticas.
+
+C las radiaciones que tienen mayor longitud de onda.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: A
+
+NORMA: Las radiaciones. Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Las radiaciones. Consejo de Seguridad Nuclear
+
+
+
+COD: 66408
+
+Las radiaciones alfa son:
+
+A más penetrantes que las radiaciones beta.
+
+B muy penetrantes. 
+
+C poco penetrantes.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: C
+
+NORMA: Las radiaciones. Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Las radiaciones. Consejo de Seguridad Nuclear
+
+
+
+COD: 66409
+
+Las radiaciones beta son:
+
+A menos penetrantes que las radiaciones alfa.
+
+B más penetrantes que las radiaciones alfa.
+
+C más penetrantes que las radiaciones gamma.
+
+D Las respuestas A y C son correctas.
+
+RESPUESTA: B
+
+NORMA: Las radiaciones. Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Las radiaciones. Consejo de Seguridad Nuclear
+
+
+
+COD: 66410
+
+Las radiaciones ionizantes:
+
+A tienen siempre origen natural.
+
+B son siempre producidas por las actividades humanas.
+
+C pueden ser de origen natural en algunos casos, pero para producirse necesitan siempre la intervención del hombre.
+
+D pueden ser tanto de origen natural como artificial.
+
+RESPUESTA: D
+
+NORMA: Las radiaciones. Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Las radiaciones. Consejo de Seguridad Nuclear
+
+
+
+COD: 66411
+
+¿De dónde provienen las radiaciones ionizantes de origen natural a las que estamos expuestos?
+
+A Del Sol.
+
+B De la corteza terrestre.
+
+C De los alimentos.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: D
+
+NORMA: Las radiaciones. Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Las radiaciones. Consejo de Seguridad Nuclear
+
+
+
+COD: 66412
+
+¿Qué es el fondo radiactivo natural?
+
+A El conjunto de radiaciones ionizantes que provienen de fuentes naturales.
+
+B El conjunto de radiaciones no ionizantes que provienen de fuentes naturales.
+
+C El conjunto de radiaciones ionizantes y no ionizantes que provienen de fuentes naturales.
+
+D Las radiaciones que emiten las estrellas más alejadas de nosotros.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66413
+
+Las radiaciones ionizantes:
+
+A se usan en Medicina con fines diagnósticos.
+
+B se usan en Medicina para tratar enfermedades.
+
+C no deben aplicarse en ningún caso sobre una persona por sus efectos perjudiciales para la salud.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: D
+
+NORMA: Las radiaciones. Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Las radiaciones. Consejo de Seguridad Nuclear
+
+
+
+COD: 66414
+
+¿Qué se entiende por actividad de una materia radiactiva?
+
+A Que está en situación de emitir radiaciones.
+
+B El tiempo durante el que emite radiaciones.
+
+C El número de desintegraciones que se producen en ella en un determinado intervalo de tiempo.
+
+D El número de isótopos radiactivos que contiene.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66415
+
+¿Cuál es la unidad de medida de la actividad de una materia radiactiva?
+
+A El sievert (Sv).
+
+B El becquerel o bequerelio (Bq).
+
+C El julio.
+
+D El newton.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 1.2.2.1; RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66416
+
+¿Qué se entiende en el ADR por actividad específica de una materia radiactiva?
+
+A La actividad que presenta por unidad de masa.
+
+B El tipo de radiaciones que emite.
+
+C El alcance de las radiaciones que emite.
+
+D Los períodos de tiempo durante los que emite radiaciones ionizantes.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 2.2.7.1.3
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66417
+
+¿Qué se entiende por vida media de un isótopo radiactivo?
+
+A El tiempo que tarda en reducir su actividad a la mitad.
+
+B La media aritmética de los tiempos de vida de las distintas materias radiactivas.
+
+C La mitad del tiempo que tarda en desintegrarse.
+
+D El tiempo promedio de vida antes de desintegrarse.
+
+RESPUESTA: D
+
+NORMA: Leyes de la desintegración. Universidad de Granada
+
+REFERENCIA DOCTRINAL: Leyes de la desintegración. Universidad de Granada
+
+
+
+COD: 66418
+
+¿Qué es el período de semidesintegración de una materia radiactiva?
+
+A El tiempo promedio de vida antes de desintegrarse.
+
+B La vida media de esa materia.
+
+C El tiempo que tardan en desintegrarse la mitad de los núcleos.
+
+D Las respuestas B y C son correctas.
+
+RESPUESTA: C
+
+NORMA: Leyes de la desintegración. Universidad de Granada
+
+REFERENCIA DOCTRINAL: Leyes de la desintegración. Universidad de Granada
+
+
+
+COD: 66419
+
+¿En qué supuestos no resulta aplicable el ADR?
+
+A Material radiactivo que forme parte integral del medio de transporte.
+
+B Material radiactivo incorporado en productos de consumo aprobados, después de su venta al usuario final.
+
+C Minerales que contengan radionucleidos naturales, si la concentración de actividad del material no supera 10 veces el valor establecido para cada elemento.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 1.7.1.4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66420
+
+El transporte de objetos sólidos no radiactivos que tengan materias radiactivas en la superficie:
+
+A está sujeto siempre al ADR.
+
+B está sujeto al ADR cuando se supere el límite establecido para considerar que hay contaminación.
+
+C no está sujeto al ADR mientras no se supere 2 Bq/cm2 para emisores alfa de baja toxicidad.
+
+D no está sujeto al ADR en ningún caso.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 1.7.1.4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66421
+
+Los envíos de material radiactivo para los que no sea posible cumplir todas las disposiciones del ADR:
+
+A podrán transportarse si se obtiene una autorización especial.
+
+B solo podrán transportarse en ámbito nacional.
+
+C solo podrán transportarse bajo responsabilidad del expedidor.
+
+D no podrán transportarse por carretera.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 1.7.4.1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66422
+
+¿Qué entiende el ADR por materias LSA-BAE?
+
+A Materias que solo están contaminadas superficialmente.
+
+B Materias que solo presentan contaminación transitoria.
+
+C Materias que por su naturaleza tienen una actividad específica limitada.
+
+D Materias radiactivas de baja dispersión.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 2.2.7.1.3
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66423
+
+¿Qué entiende el ADR por objetos CSO-OCS?
+
+A Objetos que solo están contaminados en la superficie.
+
+B Objetos que solo presentan contaminación transitoria.
+
+C Objetos que por su naturaleza tienen una actividad específica limitada.
+
+D Objetos radiactivos de baja dispersión.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 2.2.7.1.3
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66424
+
+Según el ADR, las materias radiactivas sólidas acondicionadas en una cápsula sellada que se dispersen poco y no se encuentren en forma de polvo se consideran:
+
+A materias que solo están contaminadas superficialmente.
+
+B materias radiactivas en forma especial.
+
+C materias que por su naturaleza tienen una actividad específica limitada.
+
+D materias radiactivas de baja dispersión.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 2.2.7.1.3
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66425
+
+¿Qué entiende el ADR por materias radiactivas en forma especial?
+
+A Materias que solo están contaminadas superficialmente.
+
+B Materias sólidas no susceptibles de dispersión o una cápsula sellada que contenga materias radiactivas.
+
+C Materias que por su naturaleza tienen una actividad específica limitada.
+
+D Materias radiactivas de baja dispersión.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 2.2.7.1.3
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66426
+
+El ADR considera que, para que haya contaminación radiactiva, la presencia en una superficie de materias radiactivas de emisores beta o gamma debe superar:
+
+A 2 Bq/cm2.
+
+B 0,2 Bq/cm2.
+
+C 0,4 Bq/cm2.
+
+D 0,04 Bq/cm2.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 2.2.7.1.2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66427
+
+El ADR considera que, para que haya contaminación radiactiva, la presencia en una superficie de materias radiactivas de emisores alfa de baja toxicidad debe superar:
+
+A 0,4 Bq/cm2.
+
+B 0,04 Bq/cm2.
+
+C 2 Bq/cm2.
+
+D 0,2 Bq/cm2.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 2.2.7.1.2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66428
+
+El ADR considera que, para que haya contaminación radiactiva, la presencia en una superficie de materias radiactivas de emisores alfa distintos de los de baja toxicidad debe superar:
+
+A 0,4 Bq/cm2.
+
+B 0,04 Bq/cm2.
+
+C 2 Bq/cm2.
+
+D 0,2 Bq/cm2.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 2.2.7.1.2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66429
+
+¿Qué entiende el ADR por contaminación radiactiva transitoria?
+
+A Aquella que está presente por un período inferior a 10 días.
+
+B Aquella que está presente por un período inferior a 24 horas.
+
+C Aquella que está presente por un período inferior a 2 horas.
+
+D Aquella que puede ser eliminada de una superficie en las condiciones normales de transporte.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 2.2.7.1.2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66430
+
+¿Cuál de las siguientes es materia fisionable, según el ADR?
+
+A La que contenga solo uranio natural no irradiado.
+
+B La que contenga solo uranio natural irradiado en reactores térmicos.
+
+C La que contenga solo 0,25 gramos de uranio 233.
+
+D La que contenga solo 0,20 gramos de uranio 235.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 2.2.7.1.3
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66431
+
+La contaminación radiactiva sufrida por una persona:
+
+A puede ser externa e interna.
+
+B solo puede ser externa.
+
+C solo se produce por irradiación.
+
+D solo se produce por contacto directo con la piel.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66432
+
+El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes se aplica a las radiaciones procedentes:
+
+A solo de fuentes artificiales.
+
+B de fuentes naturales de cualquier tipo.
+
+C de radionucleidos naturales procesados.
+
+D de exposiciones por motivos médicos.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66433
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes, la autorización de una actividad que implique riesgo radiactivo exige:
+
+A que las ventajas superen a los perjuicios a la salud que pueda producir.
+
+B que la exposición a radiaciones a consecuencia de la misma no supere las dosis máximas fijadas en el mismo.
+
+C que la exposición a radiaciones a consecuencia de la misma se mantenga siempre lo más baja posible.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 6
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66434
+
+En el ámbito de la protección contra radiaciones ionizantes, la unidad de medida de la dosis absorbida es:
+
+A el bequerelio (Bq).
+
+B el gray (Gy).
+
+C el sievert (Sv).
+
+D el sievert/hora (Sv/h).
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66435
+
+En el ámbito de la protección contra radiaciones ionizantes, se entiende por dosis equivalente:
+
+A la dosis absorbida por un tejido u  órgano, ponderada por el tipo y  calidad de la radiación.
+
+B la cantidad de energía absorbida por un cuerpo.
+
+C la suma de las dosis absorbidas por un tejido u órgano.
+
+D la dosis recibida por unidad de tiempo.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66436
+
+En el ámbito de la protección contra radiaciones ionizantes, se entiende por dosis efectiva:
+
+A la dosis absorbida por un tejido u  órgano, ponderada por el tipo y  calidad de la radiación.
+
+B la cantidad de energía absorbida por un cuerpo.
+
+C la suma de las dosis equivalentes ponderadas en todos los tejidos y órganos del cuerpo.
+
+D la dosis recibida por unidad de tiempo.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66437
+
+En el ámbito de la protección contra radiaciones ionizantes, se entiende por tasa de dosis:
+
+A la dosis absorbida por un tejido u  órgano, ponderada por el tipo y  calidad de la radiación.
+
+B la cantidad de energía absorbida por un cuerpo.
+
+C la suma de las dosis equivalentes ponderadas en todos los tejidos y órganos del cuerpo.
+
+D la dosis efectiva recibida por unidad de tiempo.
+
+RESPUESTA: D
+
+NORMA: Conceptos básicos sobre protección radiológica - Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Conceptos básicos sobre protección radiológica - Consejo de Seguridad Nuclear
+
+
+
+COD: 66438
+
+En el ámbito de la protección contra radiaciones ionizantes, se entiende por dosis comprometida:
+
+A la dosis absorbida por un tejido u órgano, ponderada por el tipo y calidad de la radiación.
+
+B la dosis procedente de incorporación.
+
+C la suma de las dosis equivalentes ponderadas en todos los tejidos y órganos del cuerpo.
+
+D la dosis efectiva recibida por unidad de tiempo.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66439
+
+El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes:
+
+A establece límites de dosis diferentes para grupos distintos de personas.
+
+B establece un límite de dosis igual para todas las personas.
+
+C establece dos límites de dosis diferentes, según se trate de adultos o niños.
+
+D no establece límites de dosis, sino que prohíbe todo tipo de radiación.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, 11,12,13,15
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66440
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes, el límite de dosis efectiva para trabajadores expuestos es:
+
+A 6 mSv por año.
+
+B 100 mSv cada período de cinco años.
+
+C 20 mSv por año.
+
+D Las respuestas B y C son correctas.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 11
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66441
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes, el límite de dosis efectiva para personas en formación de 16 a 18 años de edad es:
+
+A 50 mSv por año.
+
+B 100 mSv cada período de cinco años.
+
+C 6 mSv por año.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 13
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66442
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes, el límite de dosis efectiva para el público en general es:
+
+A 50 mSv por año.
+
+B 1 mSv por año.
+
+C 6 mSv por año.
+
+D 100 mSv cada período de cinco años.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 15
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66443
+
+Según el ADR, el índice de transporte (IT) de un bulto que no sea transportado en la modalidad de uso exclusivo:
+
+A no debe ser superior a 10.
+
+B no debe ser superior a 50.
+
+C no debe ser superior a 100.
+
+D No hay límite para el índice de transporte de un bulto, sino solo para el del vehículo en conjunto.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 4.1.9.1.10
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66444
+
+Según el ADR, el índice de seguridad con respecto a la criticidad (ISC) de un bulto que no sea transportado en la modalidad de uso exclusivo:
+
+A no debe ser superior a 10.
+
+B no debe ser superior a 50.
+
+C no debe ser superior a 100.
+
+D No hay límite para el índice ISC de un bulto, sino solo para el del vehículo en conjunto.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 4.1.9.1.10
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66445
+
+Según el ADR, los bultos radiactivos que tengan un índice de transporte (IT) superior a 10:
+
+A no se pueden transportar por carretera.
+
+B se pueden transportar sin ninguna restricción.
+
+C se pueden transportar en la modalidad de uso exclusivo.
+
+D solo se pueden transportar con una autorización especial.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 7.5.11, CV 33 (3.4)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66446
+
+Según el ADR, los envíos de material radiactivo que tengan un índice de seguridad con respecto a la criticidad (ISC) superior a 50:
+
+A no se pueden transportar por carretera.
+
+B solo se pueden transportar con una autorización especial.
+
+C se pueden transportar sin ninguna restricción.
+
+D se pueden transportar en la modalidad de uso exclusivo.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 7.5.11, CV 33 (3.4)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66447
+
+Según el ADR, en un transporte que contenga material radiactivo y no se efectúe en la modalidad de uso exclusivo, la suma de los índices de transporte (IT) de los bultos a bordo del vehículo no debe ser superior a:
+
+A 50.
+
+B 100.
+
+C 10.
+
+D Para los vehículos no hay límite; el límite solo opera para los bultos individuales.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 7.5.11, CV 33 (3.3)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66448
+
+Según el ADR, en un transporte que contenga material radiactivo y no se efectúe en la modalidad de uso exclusivo, la suma de los índices de seguridad con respecto a la criticidad (ISC) de los bultos a bordo del vehículo no debe ser superior a:
+
+A 100.
+
+B 50.
+
+C 10.
+
+D Para los vehículos no hay límite; el límite solo opera para los bultos individuales.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 7.5.11, CV 33 (3.3)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66449
+
+Según el ADR, en un transporte que incluya material radiactivo, si no se efectúa en la modalidad de uso exclusivo, la tasa de dosis en la superficie externa del vehículo, en condiciones rutinarias de transporte, no debe superar:
+
+A 10 mSv/h.
+
+B 5 mSv/h.
+
+C 6 mSv/h.
+
+D 2 mSv/h.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 7.5.11 (CV33)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66450
+
+Según el ADR, en un transporte que incluya material radiactivo y no se efectúe en la modalidad de uso exclusivo, la tasa de dosis a 2 metros de distancia del vehículo, en condiciones rutinarias de transporte, no debe superar:
+
+A 1 mSv/h.
+
+B 0,5 mSv/h.
+
+C 0,1 mSv/h.
+
+D 2 mSv/h.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 7.5.11 (CV33)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66451
+
+Según el ADR, en un transporte que no se efectúe en la modalidad de uso exclusivo, la tasa de dosis en la superficie externa de un bulto no debe superar:
+
+A 5 mSv/h.
+
+B 6 mSv/h.
+
+C 2 mSv/h.
+
+D 10 mSv/h.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 4.1.9.1.11
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66452
+
+Según el ADR, en un transporte de material radiactivo que se efectúe en la modalidad de uso exclusivo, si se cumplen determinadas condiciones, la tasa de dosis en la superficie externa de un bulto puede llegar hasta:
+
+A 10 mSv/h.
+
+B 5 mSv/h.
+
+C 6 mSv/h.
+
+D 2 mSv/h.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 7.5.11 (CV33)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66453
+
+Según el ADR, en un transporte de material radiactivo que se efectúe en la modalidad de uso exclusivo, la suma de los índices de transporte (IT) de los bultos a bordo del vehículo:
+
+A no debe ser superior a 50.
+
+B no debe ser superior a 100.
+
+C no debe ser superior a 10.
+
+D no está limitada.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 7.5.11 (CV33)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66454
+
+Según el ADR, en un transporte de material radiactivo que se efectúe en la modalidad de uso exclusivo, la suma de los índices de seguridad con respecto a la criticidad (ISC) de los bultos a bordo del vehículo:
+
+A no debe ser superior a 100.
+
+B no debe ser superior a 50.
+
+C no debe ser superior a 10.
+
+D no está limitada.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 7.5.11 (CV33)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66455
+
+Según el ADR, la contaminación transitoria sobre las superficies externas de cualquier bulto, en las condiciones rutinarias de transporte, para los emisores beta y gamma no debe sobrepasar:
+
+A 0,4 Bq/cm2.
+
+B 4 Bq/cm2.
+
+C 2 Bq/cm2.
+
+D 0,2 Bq/cm2.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 4.1.9.1.2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66456
+
+Según el ADR, la contaminación transitoria sobre las superficies externas de cualquier bulto, en las condiciones rutinarias de transporte, para los emisores alfa distintos de los de baja toxicidad no debe sobrepasar:
+
+A 2 Bq/cm2.
+
+B 4 Bq/cm2.
+
+C 0,4 Bq/cm2.
+
+D 0,2 Bq/cm2.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 4.1.9.1.2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66457
+
+Según el ADR, cuando se almacenen en tránsito grupos de bultos que contengan sustancias fisionables, se debe respetar una distancia entre grupos de:
+
+A 1 metro.
+
+B 20 metros.
+
+C 2 metros.
+
+D 6 metros.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 7.5.11 (CV33)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66458
+
+Si un transportista constata durante la realización de un porte que el envío supera los límites que establece el ADR para la tasa de dosis o la contaminación por radiactividad, deberá:
+
+A informar al expedidor.
+
+B informar al destinatario.
+
+C adoptar medidas de modo inmediato para reducir las consecuencias de este hecho.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 1.7.6.1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66459
+
+En actividades de transporte de materias radiactivas, es obligatorio hacer un control individual cuando la dosis eficaz a la que están expuestos los trabajadores:
+
+A supera 6 mSv por año.
+
+B está entre 1 y 6 mSv por año.
+
+C supera 2 mSv por año.
+
+D supera 5 mSv por año.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 1.7.2.4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66460
+
+Los trabajadores expuestos a radiaciones ionizantes externas:
+
+A deben utilizar un dosímetro individual en todos los casos.
+
+B deben utilizar un dosímetro individual si están catalogados en la categoría A.
+
+C deben utilizar un dosímetro individual siempre que estén catalogados en la categoría B.
+
+D no precisan utilizar dosímetro individual, pero deben someterse a controles médicos periódicos.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 33
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66461
+
+En ambientes de trabajo con riesgo de exposición a radiaciones ionizantes, las zonas de trabajo en las que el riesgo de radiación supere determinados valores se catalogarán como:
+
+A zonas controladas.
+
+B zonas vigiladas.
+
+C zonas contaminadas.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 18
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66462
+
+Las zonas de trabajo con riesgo de exposición a radiaciones ionizantes en las que exista riesgo de recibir dosis efectivas superiores a 6 mSv por año se catalogarán como:
+
+A zonas contaminadas.
+
+B zonas vigiladas.
+
+C zonas controladas.
+
+D zonas expuestas.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 18
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66463
+
+Las zonas de trabajo con riesgo de exposición a radiaciones ionizantes en las que exista riesgo de recibir dosis efectivas superiores a 1 mSv por año, sin superar 6 mSv por año, se catalogarán como:
+
+A zonas contaminadas.
+
+B zonas vigiladas.
+
+C zonas controladas.
+
+D zonas expuestas.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 18
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66464
+
+Según el ADR, en el transporte de materias radiactivas se pueden clasificar como bultos exceptuados aquellos cuya tasa de dosis en su superficie externa no supere:
+
+A 5 μSv/h.
+
+B 0,5 μSv/h.
+
+C 5 mSv/h.
+
+D 0,5 mSv/h.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 2.2.7.2.4.1.2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66465
+
+Según el ADR, en el transporte de materias radiactivas los bultos tipo A no deberán contener materias que supongan una actividad:
+
+A superior a A1.
+
+B superior a A2.
+
+C superior a 10 veces A1 o A2.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 2.2.7.2.4.4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66466
+
+Según el ADR, en el transporte de materias radiactivas, el diseño de los bultos tipo B(U):
+
+A requiere aprobación multilateral.
+
+B requiere aprobación unilateral del país de origen.
+
+C requiere aprobación unilateral del país de destino.
+
+D no requiere aprobación.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 6.4.22.2; Acuerdo ADR, 1.2.1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66467
+
+Según el ADR, en el transporte de materias radiactivas, el diseño de los bultos tipo B(M):
+
+A requiere aprobación multilateral.
+
+B requiere aprobación unilateral del país de origen.
+
+C requiere aprobación unilateral del país de destino.
+
+D no requiere aprobación.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 6.4.22.3
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66468
+
+¿Cuántos tipos de bultos industriales contempla el ADR para el transporte de materias radiactivas?
+
+A Uno.
+
+B Dos.
+
+C Tres.
+
+D Ninguno.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 6.4.5.1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66469
+
+Para cumplir con el ADR, ¿a qué ensayos deben someterse los bultos de tipo A, utilizados en el transporte de materias radiactivas?
+
+A A los previstos para condiciones normales de transporte.
+
+B A los previstos para condiciones de incidente leve.
+
+C A los previstos para condiciones de accidente.
+
+D A ninguno especial, pues no requieren aprobación previa.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 6.4.7.14; Acuerdo ADR, 6.4.15
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66470
+
+Para cumplir con el ADR, cuando los bultos de tipo A, utilizados en el transporte de materias radiactivas, sean sometidos a los ensayos especificados para los mismos, la tasa de dosis máxima en su superficie:
+
+A no puede aumentar.
+
+B no puede aumentar más de un 5 %.
+
+C no puede aumentar más de un 10 %.
+
+D no puede aumentar más de un 20 %.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 6.4.7.14
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66471
+
+Para cumplir con el ADR, ¿a qué ensayos deben someterse los bultos de tipo B(U), utilizados en el transporte de materias radiactivas?
+
+A A los previstos para condiciones normales de transporte.
+
+B A los previstos para condiciones de incidente leve.
+
+C A los previstos para condiciones de accidente.
+
+D A ninguno especial, pues no requieren aprobación previa.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 6.4.8.8; Acuerdo ADR, 6.4.17
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66472
+
+Según el ADR, cuando los bultos de tipo B(U), utilizados en el transporte de materias radiactivas, sean sometidos a los ensayos especificados para los mismos, la tasa de dosis a 1 metro de su superficie:
+
+A debe permanecer sin cambios.
+
+B no debe exceder de 10 mSv/h.
+
+C no debe exceder de 1 mSv/h.
+
+D no debe exceder de 5 mSv/h.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 6.4.8.8
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66473
+
+Según el ADR, los embalajes de bultos de hexafluoruro de uranio deben llevar una placa de metal con diferentes informaciones:
+
+A siempre.
+
+B cuando contengan 10 gramos o más.
+
+C cuanto contengan 0,1 kg o más.
+
+D nunca.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 6.4.21.8
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66474
+
+¿Cuál de las siguientes es una categoría utilizada en el ADR para clasificar los bultos de materias radiactivas?
+
+A I-BLANCA.
+
+B I-AMARILLA.
+
+C II-BLANCA.
+
+D Las respuestas A y C son correctas.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 5.1.5.3.4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66475
+
+Los transportistas de materias radiactivas deben:
+
+A solicitar siempre la aprobación previa de las expediciones que realicen.
+
+B notificar siempre con carácter previo las expediciones que realicen.
+
+C normalmente, inscribirse en el Registro de Transportistas de Materiales Radiactivos.
+
+D Las respuestas B y C son correctas.
+
+RESPUESTA: C
+
+NORMA: RD 1217/2024, art. 110
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66476
+
+La autorización especial de conductor ADR con formación ampliada a transporte de materias radiactivas no es necesaria:
+
+A para transportar bultos exceptuados.
+
+B en determinados supuestos, para transportar bultos de tipo A.
+
+C en determinados supuestos, para transportar bultos de tipo B(U).
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 8.5 (S5, S12)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66477
+
+De acuerdo con el ADR, ¿qué menciones debe incluir el documento de transporte cuando se transportan materias radiactivas?
+
+A El número 7, correspondiente a la clase.
+
+B La actividad máxima del contenido radiactivo.
+
+C La categoría del bulto.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 5.4.1.1; Acuerdo ADR, 5.4.1.2.5.1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66478
+
+¿En qué tipo de bultos exige el ADR que figure el símbolo de riesgo radiactivo (trébol)?
+
+A En los de tipo A.
+
+B En los de tipo B(U).
+
+C En los de tipo BI-1.
+
+D En todos los que contengan materias radiactivas, salvo los bultos exceptuados.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 5.2.1.7.6
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66479
+
+¿Cuál de los siguientes no es un modelo de etiqueta previsto en el ADR para bultos de materias radiactivas?
+
+A 7A.
+
+B 7D.
+
+C 7E.
+
+D Todos los anteriores lo son.
+
+RESPUESTA: B
+
+NORMA: Acuerdo ADR, 5.2.2.1.11.1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66480
+
+Según el ADR, ¿deben llevar placas-etiqueta los vehículos que transportan bultos conteniendo materias radiactivas?
+
+A Sí, salvo que se trate de bultos exceptuados.
+
+B Solo cuando sean materias fisionables.
+
+C Solo cuando sean bultos de tipo B(U), B(M) o C.
+
+D No.
+
+RESPUESTA: A
+
+NORMA: Acuerdo ADR, 5.3.1.5.2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66481
+
+Según el ADR, ¿qué bultos de materias radiactivas deben estar separados durante el transporte de las películas fotográficas sin revelar?
+
+A Ninguno.
+
+B Los de categoría I-BLANCA.
+
+C Los de categoría II-AMARILLA.
+
+D Las respuestas B y C son correctas.
+
+RESPUESTA: C
+
+NORMA: Acuerdo ADR, 7.5.11 (CV33)
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 66482
+
+¿Qué mercancías peligrosas de clase 7 se consideran de alto riesgo?
+
+A Todas.
+
+B Las contenidas en bultos de tipo B.
+
+C En general, las contenidas en bultos de tipo BI-2 y BI-3.
+
+D En general, los materiales radiactivos cuya actividad es igual o superior a 3.000 A2 por bulto.
+
+RESPUESTA: D
+
+NORMA: Acuerdo ADR, 1.10.3.1.3
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90380
+
+El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes se aplica:
+
+A solo a trabajadores de sectores relacionados con la energía nuclear.
+
+B a trabajadores de cualquier sector, pero solo si tienen una edad superior a 18 años.
+
+C solo a trabajadores de sectores relacionados con la energía nuclear y que tengan una edad superior a 18 años.
+
+D a  trabajadores de cualquier sector y edad.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90381
+
+El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes se aplica:
+
+A a trabajadores.
+
+B al público en general.
+
+C solo a trabajadores con una edad superior a 18 años.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90382
+
+¿Qué situaciones de exposición a radiaciones ionizantes tipifica el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes?
+
+A De exposición planificada.
+
+B De exposición intencionada.
+
+C De exposición involuntaria.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90383
+
+¿Qué situaciones de exposición a radiaciones ionizantes tipifica el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes?
+
+A De exposición involuntaria.
+
+B De exposición intencionada.
+
+C De exposición de emergencia.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90384
+
+¿Qué situaciones de exposición a radiaciones ionizantes tipifica el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes?
+
+A De exposición grave.
+
+B De exposición existente.
+
+C De exposición leve.
+
+D Las respuestas A y C son correctas.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90385
+
+¿Cuántas situaciones de exposición a radiaciones ionizantes tipifica el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes?
+
+A Dos.
+
+B Tres.
+
+C Cuatro.
+
+D  Cinco.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90386
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, una situación se considera de exposición planificada:
+
+A cuando es debida al uso planificado de una fuente de radiación.
+
+B cuando es debida a una actividad humana que altera las vías de exposición.
+
+C cuando es debida a una emergencia nuclear.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90387
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, una situación se considera de exposición planificada:
+
+A cuando es debida a una emergencia nuclear causando la exposición de las personas o del medio ambiente.
+
+B cuando es debida al uso planificado de una fuente de radiación causando la exposición de las personas.
+
+C cuando es debida al uso planificado de una fuente de radiación causando la exposición del medio ambiente.
+
+D Las respuestas B y C son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90388
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, cuando la exposición es debida al uso planificado de una fuente de radiación, la situación se considera:
+
+A de exposición planificada.
+
+B de exposición de emergencia.
+
+C de exposición existente.
+
+D de exposición preexistente.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90389
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, cuando la exposición es debida a una actividad humana que altera las vías de exposición, la situación se considera:
+
+A de exposición de emergencia.
+
+B de exposición existente.
+
+C de exposición planificada.
+
+D Ninguna de las respuestas anteriores es correcta.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90390
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, una situación se considera de exposición de emergencia:
+
+A cuando es debida a una actividad humana que altera las vías de exposición.
+
+B cuando es debida a una emergencia nuclear.
+
+C cuando es debida al uso planificado de una fuente de radiación.
+
+D cuando es necesaria para evitar el riesgo cierto de muerte de una persona.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90391
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, una situación se considera de exposición de emergencia:
+
+A cuando es debida a una emergencia radiológica.
+
+B cuando es necesaria para evitar el riesgo cierto de muerte de una persona.
+
+C cuando es debida a una emergencia nuclear.
+
+D Las respuestas A y C son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90392
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, cuando la exposición es debida a una emergencia nuclear, la situación se considera:
+
+A de exposición de emergencia.
+
+B de exposición planificada.
+
+C de exposición grave.
+
+D de exposición muy grave.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90393
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, cuando la exposición es debida a una emergencia radiológica, la situación se considera:
+
+A de exposición médica.
+
+B de exposición ocasional.
+
+C de exposición de emergencia.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90394
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, una situación se considera de exposición existente:
+
+A cuando es debida al uso planificado de una fuente de radiación.
+
+B cuando es una situación de exposición que ya existe y debe tomarse una decisión sobre su control, pero no requiere la adopción de medidas urgentes.
+
+C cuando es una situación de exposición que ya existe, en la que debe tomarse una decisión sobre su control y requiere la adopción de medidas urgentes.
+
+D cuando es una situación de exposición que ya existe y debe tomarse una decisión sobre su control, con independencia de que requiera o no la adopción de medidas urgentes.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90395
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, una situación se considera de exposición existente:
+
+A cuando es una situación de exposición que ya existe y debe tomarse una decisión sobre su control, con independencia de que requiera o no la adopción de medidas urgentes.
+
+B cuando es una situación de exposición creada por una fuente de radiación cuya ubicuidad o magnitud hace injustificado su control.
+
+C cuando es debida a una actividad humana conocida de antemano.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90396
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, cuando se trata de una situación de exposición que ya existe y debe tomarse una decisión sobre su control, pero no requiere la adopción de medidas urgentes, la situación se considera:
+
+A de exposición leve.
+
+B de exposición permanente.
+
+C de exposición preexistente.
+
+D de exposición existente.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90397
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, cuando se trata de una situación de exposición creada por una fuente de radiación cuya ubicuidad o magnitud hace injustificado su control, la situación se considera:
+
+A de exposición existente.
+
+B de exposición natural.
+
+C de exposición de emergencia.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90398
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, las situaciones de exposición prolongada después de una emergencia nuclear se tipifican como:
+
+A exposición de emergencia sostenida.
+
+B exposición grave.
+
+C exposición existente.
+
+D exposición muy grave.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90399
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, las situaciones de exposición prolongada después de una emergencia radiológica se tipifican como:
+
+A exposición médica.
+
+B exposición existente.
+
+C exposición artificial.
+
+D exposición permanente.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 1
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90400
+
+¿Cuál es la finalidad declarada del Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes?
+
+A Proteger la salud humana.
+
+B Prohibir todas las actividades que producen radiaciones ionizantes.
+
+C Prohibir las actividades que producen radiaciones ionizantes, salvo las que tengan finalidad médica o se consideren estratégicas desde el punto de vista económico.
+
+D Las respuestas A y C son correctas.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90401
+
+¿Cuál es la finalidad declarada del Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes?
+
+A Proteger el medio ambiente.
+
+B Proteger la salud humana.
+
+C Prohibir las actividades que producen radiaciones ionizantes.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90402
+
+El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes se aplica a:
+
+A la explotación de minerales radiactivos.
+
+B la manipulación de materiales radiactivos, cuando los radionucleidos son o han sido procesados por sus propiedades radiactivas.
+
+C la comercialización de fuentes radiactivas.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90403
+
+El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes se aplica a:
+
+A la fabricación, almacenamiento, posesión y transporte de materiales radiactivos, cuando los radionucleidos son o han sido procesados por sus propiedades radiactivas.
+
+B la fabricación, almacenamiento y posesión de materiales radiactivos, cuando los radionucleidos son o han sido procesados por sus propiedades radiactivas, pero no a su transporte, que se regula en el ADR.
+
+C la fabricación y almacenamiento de materiales radiactivos, cuando los radionucleidos son o han sido procesados por sus propiedades radiactivas, pero no a su posesión ni a su transporte.
+
+D la fabricación de materiales radiactivos, cuando los radionucleidos son o han sido procesados por sus propiedades radiactivas, pero no a su almacenamiento, posesión o transporte.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90404
+
+El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes se aplica a las prácticas que conlleven una exposición para obtención de imágenes:
+
+A cuando se trate de imágenes médicas.
+
+B cuando se trate de imágenes no médicas.
+
+C cuando se trate de imágenes médicas y la dosis efectiva sea superior a 20 mSv.
+
+D Las respuestas B y C son correctas.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90405
+
+El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes se aplica a:
+
+A la exposición a la radiación cósmica de los miembros de la tripulación de aeronaves durante el vuelo.
+
+B la exposición a la radiación cósmica de miembros del público en general durante el vuelo.
+
+C la exposición a la radiación cósmica de los miembros de la tripulación de aeronaves durante el vuelo, pero solo cuando la dosis efectiva sea superior a 50 mSv.
+
+D la exposición a la radiación cósmica de los miembros de la tripulación de aeronaves durante el vuelo, pero solo cuando la dosis efectiva sea superior a 20 mSv.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90406
+
+¿El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes se aplica a la exposición al radón?
+
+A Sí, en recintos cerrados, con la condición de que se trate de trabajadores.
+
+B Sí, a trabajadores tanto en recintos cerrados como en exteriores.
+
+C Sí, en recintos cerrados y tanto para trabajadores como para el público en general.
+
+D No, es radiactividad procedente de una fuente natural.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90407
+
+¿El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes se aplica a la exposición a radiación procedente de materiales de construcción?
+
+A No, los materiales de construcción permitidos no emiten radiaciones ionizantes.
+
+B No, las radiaciones ionizantes que pueden llegar a emitir algunos materiales de construcción son insignificantes.
+
+C Sí, en recintos cerrados.
+
+D Sí, tanto en recintos cerrados como en exteriores.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90408
+
+¿El Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes se aplica a las exposiciones médicas?
+
+A Sí, cuando superen una dosis efectiva de 5 mSv.
+
+B Sí, cuando superen una dosis efectiva de 20 mSv.
+
+C Sí, cualquiera que sea la dosis efectiva.
+
+D No.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 2
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90409
+
+En el ámbito de la protección contra radiaciones ionizantes, la cantidad de energía absorbida por unidad de masa en un cuerpo u objeto a consecuencia de la radiación ionizante se denomina:
+
+A dosis equivalente.
+
+B dosis absorbida.
+
+C dosis efectiva.
+
+D tasa de dosis.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90410
+
+En el ámbito de la protección contra radiaciones ionizantes, se entiende por dosis absorbida:
+
+A la dosis absorbida por un tejido u órgano, ponderada por el tipo y calidad de la radiación.
+
+B la cantidad de energía absorbida por unidad de masa.
+
+C la suma de las dosis absorbidas por un tejido u órgano.
+
+D la dosis recibida por unidad de tiempo.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90411
+
+En el ámbito de la protección contra radiaciones ionizantes, la dosis absorbida por un tejido u órgano, ponderada por el tipo y calidad de la radiación se denomina:
+
+A dosis equivalente.
+
+B dosis efectiva.
+
+C dosis efectiva comprometida.
+
+D dosis absorbida comprometida.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90412
+
+En el ámbito de la protección contra radiaciones ionizantes, la unidad de medida de la dosis equivalente es:
+
+A el bequerelio (Bq).
+
+B el gray (Gy).
+
+C el sievert (Sv).
+
+D el sievert/hora (Sv/h).
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90413
+
+En el ámbito de la protección contra radiaciones ionizantes, la suma de las dosis equivalentes ponderadas en todos los tejidos y órganos del cuerpo se denomina:
+
+A dosis absorbida.
+
+B dosis equivalente.
+
+C dosis efectiva comprometida.
+
+D dosis efectiva.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90414
+
+En el ámbito de la protección contra radiaciones ionizantes, la unidad de medida de la dosis efectiva es:
+
+A el gray (Gy).
+
+B el sievert (Sv).
+
+C el sievert/hora (Sv/h).
+
+D el bequerelio (Bq).
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90415
+
+En el ámbito de la protección contra radiaciones ionizantes, la dosis efectiva recibida por unidad de tiempo se denomina:
+
+A tasa de dosis.
+
+B dosis temporal.
+
+C dosis recibida.
+
+D dosis comprometida.
+
+RESPUESTA: A
+
+NORMA: Conceptos básicos sobre protección radiológica - Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Conceptos básicos sobre protección radiológica - Consejo de Seguridad Nuclear
+
+
+
+COD: 90416
+
+En el ámbito de la protección contra radiaciones ionizantes, la unidad de medida de la tasa de dosis es:
+
+A el sievert (Sv).
+
+B el bequerelio (Bq).
+
+C el sievert/hora (Sv/h).
+
+D el gray (Gy).
+
+RESPUESTA: C
+
+NORMA: Conceptos básicos sobre protección radiológica - Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Conceptos básicos sobre protección radiológica - Consejo de Seguridad Nuclear
+
+
+
+COD: 90417
+
+En el ámbito de la protección contra radiaciones ionizantes, la dosis procedente de incorporación se denomina:
+
+A dosis equivalente.
+
+B dosis recibida.
+
+C dosis interna.
+
+D dosis comprometida.
+
+RESPUESTA: D
+
+NORMA: Conceptos básicos sobre protección radiológica - Consejo de Seguridad Nuclear
+
+REFERENCIA DOCTRINAL: Conceptos básicos sobre protección radiológica - Consejo de Seguridad Nuclear
+
+
+
+COD: 90418
+
+En el ámbito de la protección contra radiaciones ionizantes, ¿qué se entiende por "incorporación"?
+
+A La radiactividad recibida por exposición interna.
+
+B La radiactividad recibida por exposición externa.
+
+C La actividad total de los radionucleidos que se introducen en el organismo procedentes del medio externo.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90419
+
+En el ámbito de la protección contra radiaciones ionizantes, ¿qué grupos de personas se consideran sujetos a exposición ocupacional?
+
+A Los trabajadores durante el desempeño de su actividad.
+
+B Los trabajadores durante el desempeño de su actividad y durante la realización de pruebas médicas.
+
+C El público en general cuando acude a la sede de una empresa que manipula material radiactivo.
+
+D Las respuestas A y C son correctas.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90420
+
+En el ámbito de la protección contra radiaciones ionizantes, ¿las personas en formación se consideran sujetas a exposición ocupacional en algún caso?
+
+A No.
+
+B Sí, durante el desarrollo de las actividades de formación o instrucción en una empresa.
+
+C Sí, durante todo el período que dura su etapa formativa.
+
+D Solo si son menores de 18 años.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90421
+
+En el ámbito de la protección contra radiaciones ionizantes, ¿qué se entiende por "límite de dosis"?
+
+A El valor de la dosis efectiva, en un período especificado, que no debe ser superado para una persona.
+
+B El valor de la dosis equivalente, en un período especificado, que no debe ser superado para una persona.
+
+C El valor de la dosis absorbida a la que puede quedar expuesta una persona sin consecuencias graves para su salud.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 4
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90422
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, el principio de justificación exige:
+
+A que, en situaciones de exposición planificada, la suma de las dosis recibidas por cualquier persona no supere los límites establecidos.
+
+B que la probabilidad de exposición y el número de personas expuestas se mantengan lo más bajo que sea razonablemente posible.
+
+C que el beneficio individual o social que resulte de una práctica compense el detrimento de la salud que esta pueda causar.
+
+D que se documenten y expliquen suficientemente todas las exposiciones que se hayan producido en una empresa o actividad.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 6
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90423
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, el principio de optimización exige:
+
+A que la probabilidad de exposición se mantenga lo más bajo que sea razonablemente posible.
+
+B que el número de personas expuestas se mantenga lo más bajo que sea razonablemente posible.
+
+C que la magnitud de las dosis individuales se mantenga lo más bajo que sea razonablemente posible.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 6
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90424
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, el principio de limitación exige:
+
+A que, en situaciones de exposición planificada, la suma de las dosis recibidas por cualquier persona no supere los límites establecidos.
+
+B que la probabilidad de exposición se mantenga lo más bajo que sea razonablemente posible.
+
+C que el beneficio individual o social que resulte de una práctica compense el detrimento de la salud que esta pueda causar.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 6
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90425
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, en el cálculo de los límites de dosis estipulados:
+
+A no se incluye la dosis recibida como miembro del público en general.
+
+B no se incluye la dosis debida al fondo radiactivo natural.
+
+C en el caso de las tripulaciones de aeronaves, no se incluye la dosis recibida durante el vuelo derivada de la radiación cósmica.
+
+D se incluyen las dosis recibidas en todos los supuestos anteriores.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 6
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90426
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, en el cálculo de los límites de dosis estipulados:
+
+A no se incluye la dosis debida al fondo radiactivo natural.
+
+B se incluyen las dosis recibidas por cualquier causa, salvo las que provengan de fuentes naturales.
+
+C no se incluye la exposición sufrida como consecuencia de tratamientos médicos.
+
+D Las respuestas A y C son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 6
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90427
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes, el límite de dosis equivalente para la piel en el caso de trabajadores expuestos es:
+
+A 100 mSv por año oficial.
+
+B 20 mSv por año oficial.
+
+C 500 mSv por año oficial.
+
+D El límite de dosis equivalente para la piel no está regulado.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 11
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90428
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes, el límite de dosis para mujeres embarazadas es:
+
+A 1 mSv desde la comunicación de su estado hasta el final del embarazo.
+
+B 5 mSv desde la comunicación de su estado hasta el final del embarazo.
+
+C 20 mSv desde la comunicación de su estado hasta el final del embarazo.
+
+D No se permite ninguna exposición en el caso de embarazadas.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 12
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90429
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes, el límite de dosis equivalente para la piel en el caso de personas en formación de 16 a 18 años de edad es:
+
+A 100 mSv por año oficial.
+
+B 150 mSv por año oficial.
+
+C 300 mSv por año oficial.
+
+D 500 mSv por año oficial.
+
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 13
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90430
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a las radiaciones ionizantes, el límite de dosis equivalente para la piel en el caso del público en general es:
+
+A 500 mSv por año oficial.
+
+B 500 mSv por cada cinco años oficiales.
+
+C 50 mSv por cada cinco años oficiales.
+
+D 50 mSv por año oficial.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 15
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90431
+
+En ambientes de trabajo con riesgo de exposición a radiaciones ionizantes, las áreas clasificadas como zonas controladas:
+
+A tendrán todas la misma catalogación.
+
+B se pueden subdividir a su vez en dos categorías diferenciadas.
+
+C se pueden subdividir a su vez en tres categorías diferenciadas.
+
+D se pueden subdividir a su vez en cuatro categorías diferenciadas.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 18
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90432
+
+En ambientes de trabajo con riesgo de exposición a radiaciones ionizantes, dentro de las áreas clasificadas como zonas controladas en las que exista riesgo de exposición externa:
+
+A será obligatoria una estimación individual de dosis.
+
+B será obligatoria la utilización de equipos de protección individual.
+
+C bastará con efectuar, mediante dosimetría de área, una estimación de las dosis que se pueden recibir.
+
+D Las respuestas A y B son correctas.
+
+RESPUESTA: A
+
+NORMA: RD 1029/2022, art. 20
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90433
+
+En ambientes de trabajo con riesgo de exposición a radiaciones ionizantes, dentro de las áreas clasificadas como zonas controladas en las que exista riesgo de contaminación:
+
+A bastará con efectuar, mediante dosimetría de área, una estimación de las dosis que se pueden recibir.
+
+B será obligatoria la utilización de equipos de protección individual.
+
+C en la salida existirán detectores para comprobar la posible contaminación.
+
+D Las respuestas B y C son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 20
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90434
+
+En ambientes de trabajo con riesgo de exposición a radiaciones ionizantes, las áreas clasificadas como zonas vigiladas:
+
+A estarán delimitadas y señalizadas.
+
+B tendrán su acceso limitado.
+
+C en ellas se deberá efectuar, mediante dosimetría de área, una estimación de las dosis que se pueden recibir.
+
+D Todas las respuestas son correctas.
+
+RESPUESTA: D
+
+NORMA: RD 1029/2022, art. 20
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90435
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, ¿en cuántas categorías se clasifica a los trabajadores expuestos?
+
+A En tres: A, B y C.
+
+B En dos: A y B.
+
+C En cuatro: A, B, C y D.
+
+D Existe una categoría única.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 22
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90436
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, ¿a qué trabajadores se clasifica en categoría A?
+
+A A todos los trabajadores expuestos mayores de 18 años.
+
+B A todos los trabajadores expuestos menores de 18 años.
+
+C A todos los trabajadores expuestos que, por las condiciones de su trabajo, puedan recibir una dosis efectiva superior a 6 mSv por año oficial.
+
+D A todos los trabajadores expuestos que, por las condiciones de su trabajo, puedan recibir una dosis efectiva superior a 1 mSv por año oficial.
+
+RESPUESTA: C
+
+NORMA: RD 1029/2022, art. 22
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+
+COD: 90437
+
+Según el Reglamento sobre protección de la salud contra los riesgos derivados de la exposición a radiaciones ionizantes, los trabajadores expuestos que, por las condiciones de su trabajo, no sean susceptibles de recibir una dosis efectiva superior a 6 mSv por año oficial ni una dosis equivalente superior a 15 mSv por año oficial en el cristalino o superior a 150 mSv en la piel y las extremidades:
+
+A se clasifican en categoría A.
+
+B se clasifican en categoría B.
+
+C se clasifican en categoría C.
+
+D no se incluyen en ninguna clasificación a estos efectos.
+
+RESPUESTA: B
+
+NORMA: RD 1029/2022, art. 22
+
+REFERENCIA DOCTRINAL: Sin referencias doctrinales
+
+
+

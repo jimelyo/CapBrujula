@@ -1,0 +1,2835 @@
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use eframe::egui::{
+    self, pos2, vec2, Align2, Color32, CornerRadius, CursorIcon, FontFamily, FontId, Margin, Pos2,
+    Rect, RichText, ScrollArea, Sense, Shape, Stroke, StrokeKind, Ui,
+};
+use serde::{Deserialize, Serialize};
+
+use crate::data::{bank, key_label, objective_title, Bank, Section, OBJECTIVES};
+
+// ---------------------------------------------------------------------------
+// Palette: tema claro y tema oscuro (el tema oscuro se activa con el botón)
+// ---------------------------------------------------------------------------
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static DARK_THEME: AtomicBool = AtomicBool::new(false);
+
+fn dark() -> bool {
+    DARK_THEME.load(Ordering::Relaxed)
+}
+
+pub fn is_dark_theme() -> bool {
+    dark()
+}
+
+pub fn set_dark_theme(on: bool) {
+    DARK_THEME.store(on, Ordering::Relaxed);
+}
+
+fn c_bg() -> Color32 {
+    if dark() { Color32::from_rgb(15, 20, 27) } else { Color32::from_rgb(244, 246, 248) }
+}
+fn c_card() -> Color32 {
+    if dark() { Color32::from_rgb(24, 31, 42) } else { Color32::WHITE }
+}
+fn c_navy() -> Color32 {
+    if dark() { Color32::from_rgb(236, 242, 249) } else { Color32::from_rgb(14, 30, 51) }
+}
+fn c_text() -> Color32 {
+    if dark() { Color32::from_rgb(224, 232, 242) } else { Color32::from_rgb(20, 36, 58) }
+}
+fn c_muted() -> Color32 {
+    if dark() { Color32::from_rgb(150, 166, 187) } else { Color32::from_rgb(92, 108, 128) }
+}
+fn c_border() -> Color32 {
+    if dark() { Color32::from_rgb(48, 60, 78) } else { Color32::from_rgb(228, 233, 240) }
+}
+fn c_soft() -> Color32 {
+    if dark() { Color32::from_rgb(31, 40, 53) } else { Color32::from_rgb(247, 249, 251) }
+}
+fn c_soft_2() -> Color32 {
+    if dark() { Color32::from_rgb(43, 54, 70) } else { Color32::from_rgb(238, 242, 247) }
+}
+fn c_green() -> Color32 {
+    if dark() { Color32::from_rgb(46, 184, 110) } else { Color32::from_rgb(22, 150, 84) }
+}
+fn c_green_tint() -> Color32 {
+    if dark() { Color32::from_rgb(22, 52, 39) } else { Color32::from_rgb(240, 250, 244) }
+}
+fn c_green_bg() -> Color32 {
+    if dark() { Color32::from_rgb(27, 62, 46) } else { Color32::from_rgb(231, 246, 238) }
+}
+fn c_green_line() -> Color32 {
+    if dark() { Color32::from_rgb(66, 196, 130) } else { Color32::from_rgb(56, 170, 112) }
+}
+fn c_red() -> Color32 {
+    if dark() { Color32::from_rgb(245, 112, 112) } else { Color32::from_rgb(190, 40, 40) }
+}
+fn c_red_bg() -> Color32 {
+    if dark() { Color32::from_rgb(66, 30, 32) } else { Color32::from_rgb(253, 236, 236) }
+}
+fn c_red_line() -> Color32 {
+    if dark() { Color32::from_rgb(150, 72, 72) } else { Color32::from_rgb(240, 170, 170) }
+}
+fn c_amber() -> Color32 {
+    if dark() { Color32::from_rgb(240, 184, 90) } else { Color32::from_rgb(176, 98, 8) }
+}
+fn c_amber_bg() -> Color32 {
+    if dark() { Color32::from_rgb(64, 48, 20) } else { Color32::from_rgb(254, 243, 205) }
+}
+fn c_amber_line() -> Color32 {
+    if dark() { Color32::from_rgb(120, 92, 40) } else { Color32::from_rgb(248, 222, 150) }
+}
+fn c_ok_text() -> Color32 {
+    if dark() { Color32::from_rgb(150, 230, 182) } else { Color32::from_rgb(16, 78, 48) }
+}
+fn c_bad_text() -> Color32 {
+    if dark() { Color32::from_rgb(250, 172, 172) } else { Color32::from_rgb(120, 28, 28) }
+}
+
+// ---------------------------------------------------------------------------
+// Fonts
+// ---------------------------------------------------------------------------
+fn fam_bold() -> FontFamily {
+    FontFamily::Name("bold".into())
+}
+fn fam_semi() -> FontFamily {
+    FontFamily::Name("semibold".into())
+}
+fn fam_med() -> FontFamily {
+    FontFamily::Name("medium".into())
+}
+
+fn f_bold(size: f32) -> FontId {
+    FontId::new(size, fam_bold())
+}
+fn f_semi(size: f32) -> FontId {
+    FontId::new(size, fam_semi())
+}
+fn f_med(size: f32) -> FontId {
+    FontId::new(size, fam_med())
+}
+fn f_reg(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Proportional)
+}
+
+fn btext(s: impl Into<String>, size: f32, color: Color32) -> RichText {
+    RichText::new(s).font(f_bold(size)).color(color)
+}
+fn stext(s: impl Into<String>, size: f32, color: Color32) -> RichText {
+    RichText::new(s).font(f_semi(size)).color(color)
+}
+fn mtext(s: impl Into<String>, size: f32, color: Color32) -> RichText {
+    RichText::new(s).font(f_med(size)).color(color)
+}
+fn rtext(s: impl Into<String>, size: f32, color: Color32) -> RichText {
+    RichText::new(s).font(f_reg(size)).color(color)
+}
+
+fn setup_fonts(ctx: &egui::Context) {
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "pop_reg".into(),
+        Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/fonts/Poppins-Regular.ttf"
+        ))),
+    );
+    fonts.font_data.insert(
+        "pop_med".into(),
+        Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/fonts/Poppins-Medium.ttf"
+        ))),
+    );
+    fonts.font_data.insert(
+        "pop_semi".into(),
+        Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/fonts/Poppins-SemiBold.ttf"
+        ))),
+    );
+    fonts.font_data.insert(
+        "pop_bold".into(),
+        Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/fonts/Poppins-Bold.ttf"
+        ))),
+    );
+    let fallback = || vec!["pop_reg".to_string(), "Ubuntu-Light".to_string()];
+    if let Some(fam) = fonts.families.get_mut(&FontFamily::Proportional) {
+        fam.insert(0, "pop_reg".into());
+    }
+    let mut bold = vec!["pop_bold".to_string()];
+    bold.extend(fallback());
+    fonts.families.insert(fam_bold(), bold);
+    let mut semi = vec!["pop_semi".to_string()];
+    semi.extend(fallback());
+    fonts.families.insert(fam_semi(), semi);
+    let mut med = vec!["pop_med".to_string()];
+    med.extend(fallback());
+    fonts.families.insert(fam_med(), med);
+    ctx.set_fonts(fonts);
+}
+
+// ---------------------------------------------------------------------------
+// Persistence
+// ---------------------------------------------------------------------------
+#[derive(Serialize, Deserialize, Clone, Default)]
+#[serde(default)]
+struct Persisted {
+    history: Vec<HistoryEntry>,
+    failed: Vec<u32>,
+    immediate: bool,
+    /// None = usar el tema del sistema; Some("dark") / Some("light") = elegido con el botón.
+    theme: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct HistoryEntry {
+    ts: i64,
+    title: String,
+    kind: String,
+    immediate: bool,
+    total: usize,
+    correct: usize,
+    wrong: usize,
+    blank: usize,
+    score: f32,
+    passed: bool,
+}
+
+// ---------------------------------------------------------------------------
+// App state
+// ---------------------------------------------------------------------------
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Screen {
+    Home,
+    Practice,
+    Session,
+    Result,
+    History,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ExamType {
+    Mercancias,
+    Viajeros,
+}
+
+impl ExamType {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Mercancias => "Mercancías",
+            Self::Viajeros => "Viajeros",
+        }
+    }
+    fn full_label(self) -> &'static str {
+        match self {
+            Self::Mercancias => "Mercancías C / C+E",
+            Self::Viajeros => "Viajeros D",
+        }
+    }
+    fn vehicle_sub(self) -> &'static str {
+        match self {
+            Self::Mercancias => "Camión C / C+E",
+            Self::Viajeros => "Autobús D",
+        }
+    }
+    fn sections(self) -> [Section; 2] {
+        match self {
+            Self::Mercancias => [Section::S1, Section::S2],
+            Self::Viajeros => [Section::S1, Section::S3],
+        }
+    }
+    fn specialty_section(self) -> Section {
+        match self {
+            Self::Mercancias => Section::S2,
+            Self::Viajeros => Section::S3,
+        }
+    }
+    fn sections_label(self) -> &'static str {
+        match self {
+            Self::Mercancias => "Sección 1ª + Sección 2ª",
+            Self::Viajeros => "Sección 1ª + Sección 3ª",
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Modality {
+    Inicial,
+    Ampliacion,
+}
+
+impl Modality {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Inicial => "CAP inicial",
+            Self::Ampliacion => "Ampliación / promoción",
+        }
+    }
+    fn sub(self) -> &'static str {
+        match self {
+            Self::Inicial => "100 preguntas · 2 horas",
+            Self::Ampliacion => "25 preguntas · 30 minutos",
+        }
+    }
+    fn scoring(self) -> usize {
+        match self {
+            Self::Inicial => 100,
+            Self::Ampliacion => 25,
+        }
+    }
+    fn reserve(self) -> usize {
+        match self {
+            Self::Inicial => 3,
+            Self::Ampliacion => 0,
+        }
+    }
+    fn time_limit(self) -> u64 {
+        match self {
+            Self::Inicial => 120 * 60,
+            Self::Ampliacion => 30 * 60,
+        }
+    }
+    fn rules_line(self) -> &'static str {
+        match self {
+            Self::Inicial => {
+                "103 preguntas: 75 comunes + 25 de especialidad + 3 de reserva · +1 acierto, -0,5 error · mínimo 50 puntos"
+            }
+            Self::Ampliacion => {
+                "25 preguntas de especialidad · +1 acierto, -0,5 error, 0 en blanco · mínimo 12,5 puntos"
+            }
+        }
+    }
+    fn structure_line(self, t: ExamType) -> String {
+        match self {
+            Self::Inicial => format!(
+                "Estructura: 75 preguntas de la parte común + 25 de {} + 3 de reserva. Siempre sale al menos 1 pregunta de cada objetivo del temario oficial.",
+                t.label().to_lowercase()
+            ),
+            Self::Ampliacion => format!(
+                "Estructura: 25 preguntas de {} con al menos 1 pregunta de cada objetivo de la especialidad.",
+                t.label().to_lowercase()
+            ),
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CountChoice {
+    Ten,
+    TwentyFive,
+    Fifty,
+    All,
+}
+
+impl CountChoice {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Ten => "10",
+            Self::TwentyFive => "25",
+            Self::Fifty => "50",
+            Self::All => "Todas",
+        }
+    }
+    fn amount(self, available: usize) -> usize {
+        match self {
+            Self::Ten => 10,
+            Self::TwentyFive => 25,
+            Self::Fifty => 50,
+            Self::All => available,
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SessionKind {
+    Exam(ExamType, Modality),
+    Practice,
+    Review,
+}
+
+impl SessionKind {
+    fn history_label(self) -> &'static str {
+        match self {
+            Self::Exam(_, _) => "Simulacro",
+            Self::Practice => "Práctica",
+            Self::Review => "Repaso",
+        }
+    }
+}
+
+struct Session {
+    title: String,
+    kind: SessionKind,
+    immediate: bool,
+    qids: Vec<usize>,
+    answers: Vec<Option<u8>>,
+    scoring: usize,
+    time_limit_secs: u64,
+    cur: usize,
+    started: Instant,
+    elapsed_secs: u64,
+    confirm_finish: bool,
+    review_all: bool,
+}
+
+impl Session {
+    fn new(
+        title: String,
+        kind: SessionKind,
+        qids: Vec<usize>,
+        scoring: usize,
+        immediate: bool,
+        time_limit_secs: u64,
+    ) -> Self {
+        let n = qids.len();
+        Self {
+            title,
+            kind,
+            immediate,
+            qids,
+            answers: vec![None; n],
+            scoring,
+            time_limit_secs,
+            cur: 0,
+            started: Instant::now(),
+            elapsed_secs: 0,
+            confirm_finish: false,
+            review_all: false,
+        }
+    }
+}
+
+struct Group {
+    title: String,
+    subtitle: String,
+    sections: Vec<Section>,
+    objective: Option<&'static str>,
+    count: usize,
+}
+
+pub struct CapApp {
+    bank: &'static Bank,
+    data_dir: Option<PathBuf>,
+    persisted: Persisted,
+    screen: Screen,
+    home_type: ExamType,
+    home_modality: Modality,
+    groups: Vec<Group>,
+    practice_sel: usize,
+    practice_count: CountChoice,
+    session: Option<Session>,
+    scroll_top: bool,
+    review_only_failed: bool,
+    history_confirm_clear: bool,
+    logo: egui::TextureHandle,
+}
+
+impl CapApp {
+    pub fn new(cc: &eframe::CreationContext<'_>, data_dir: Option<PathBuf>) -> Self {
+        setup_fonts(&cc.egui_ctx);
+        setup_style(&cc.egui_ctx);
+        let logo = cc.egui_ctx.load_texture(
+            "app_logo",
+            egui::ColorImage::from_rgba_unmultiplied(
+                [128, 128],
+                include_bytes!("../assets/icon_128.rgba"),
+            ),
+            egui::TextureOptions::LINEAR,
+        );
+        let bk = bank();
+        let persisted: Persisted = data_dir
+            .as_ref()
+            .and_then(|d| std::fs::read_to_string(d.join("cap_state.json")).ok())
+            .and_then(|s| serde_json::from_str(&s).ok())
+            .unwrap_or_default();
+        match persisted.theme.as_deref() {
+            Some("dark") => {
+                set_dark_theme(true);
+                cc.egui_ctx.set_theme(egui::ThemePreference::Dark);
+            }
+            Some("light") => {
+                set_dark_theme(false);
+                cc.egui_ctx.set_theme(egui::ThemePreference::Light);
+            }
+            _ => {
+                cc.egui_ctx.set_theme(egui::ThemePreference::System);
+                if let Some(sys) = cc.egui_ctx.system_theme() {
+                    set_dark_theme(sys == egui::Theme::Dark);
+                }
+            }
+        }
+        setup_style(&cc.egui_ctx);
+        let groups = build_groups(bk);
+        Self {
+            logo,
+            bank: bk,
+            data_dir,
+            persisted,
+            screen: Screen::Home,
+            home_type: ExamType::Mercancias,
+            home_modality: Modality::Inicial,
+            groups,
+            practice_sel: 0,
+            practice_count: CountChoice::Ten,
+            session: None,
+            scroll_top: false,
+            review_only_failed: false,
+            history_confirm_clear: false,
+        }
+    }
+
+    fn save_persisted(&self) {
+        if let Some(dir) = &self.data_dir {
+            let _ = std::fs::create_dir_all(dir);
+            if let Ok(json) = serde_json::to_string_pretty(&self.persisted) {
+                let _ = std::fs::write(dir.join("cap_state.json"), json);
+            }
+        }
+    }
+
+    fn pool_count(&self, t: ExamType, m: Modality) -> usize {
+        self.bank
+            .questions
+            .iter()
+            .filter(|q| match m {
+                Modality::Inicial => t.sections().contains(&q.section),
+                Modality::Ampliacion => q.section == t.specialty_section(),
+            })
+            .count()
+    }
+
+    // -- session starters ---------------------------------------------------
+    fn start_exam(&mut self, t: ExamType, m: Modality) {
+        let mut rng = Rng::new(seed());
+        let mut scoring_ids: Vec<usize> = Vec::new();
+        let mut reserve_ids: Vec<usize> = Vec::new();
+        match m {
+            Modality::Inicial => {
+                // 75 preguntas de la parte común (Sección 1ª) + 25 de la especialidad.
+                // En cada parte hay al menos 1 pregunta de cada objetivo del temario.
+                scoring_ids.extend(select_by_objectives(self.bank, Section::S1, 75, &mut rng));
+                scoring_ids.extend(select_by_objectives(
+                    self.bank,
+                    t.specialty_section(),
+                    25,
+                    &mut rng,
+                ));
+                shuffle(&mut scoring_ids, &mut rng);
+                // 3 preguntas de reserva: 2 comunes + 1 de especialidad (no puntúan).
+                let mut extra_common = select_random(self.bank, Section::S1, 2, &scoring_ids, &mut rng);
+                let mut extra_spec = select_random(
+                    self.bank,
+                    t.specialty_section(),
+                    1,
+                    &scoring_ids,
+                    &mut rng,
+                );
+                reserve_ids.append(&mut extra_common);
+                reserve_ids.append(&mut extra_spec);
+                shuffle(&mut reserve_ids, &mut rng);
+            }
+            Modality::Ampliacion => {
+                // Ampliación a la otra modalidad: 25 preguntas de la nueva especialidad,
+                // con al menos 1 pregunta de cada objetivo.
+                scoring_ids.extend(select_by_objectives(
+                    self.bank,
+                    t.specialty_section(),
+                    25,
+                    &mut rng,
+                ));
+                shuffle(&mut scoring_ids, &mut rng);
+            }
+        }
+        let mut idx = scoring_ids;
+        idx.extend(reserve_ids);
+        let scoring = idx.len().min(m.scoring());
+        self.session = Some(Session::new(
+            format!("Simulacro · {} · {}", t.label(), m.label()),
+            SessionKind::Exam(t, m),
+            idx,
+            scoring,
+            self.persisted.immediate,
+            m.time_limit(),
+        ));
+        self.scroll_top = true;
+        self.screen = Screen::Session;
+    }
+
+    fn start_practice(&mut self) {
+        let Some(g) = self.groups.get(self.practice_sel) else {
+            return;
+        };
+        let mut pool: Vec<usize> = self
+            .bank
+            .questions
+            .iter()
+            .enumerate()
+            .filter(|(_, q)| {
+                g.sections.contains(&q.section)
+                    && g.objective.map_or(true, |o| q.objective == o)
+            })
+            .map(|(i, _)| i)
+            .collect();
+        let n = self.practice_count.amount(pool.len()).min(pool.len());
+        let mut rng = Rng::new(seed());
+        shuffle(&mut pool, &mut rng);
+        pool.truncate(n);
+        let title = g.title.clone();
+        self.session = Some(Session::new(
+            title,
+            SessionKind::Practice,
+            pool,
+            n,
+            self.persisted.immediate,
+            0,
+        ));
+        self.scroll_top = true;
+        self.screen = Screen::Session;
+    }
+
+    fn start_review(&mut self) {
+        let mut idx: Vec<usize> = self
+            .persisted
+            .failed
+            .iter()
+            .filter_map(|c| self.bank.by_cod.get(c).copied())
+            .collect();
+        if idx.is_empty() {
+            return;
+        }
+        let mut rng = Rng::new(seed());
+        shuffle(&mut idx, &mut rng);
+        idx.truncate(100);
+        let n = idx.len();
+        self.session = Some(Session::new(
+            "Repaso de fallos".to_string(),
+            SessionKind::Review,
+            idx,
+            n,
+            self.persisted.immediate,
+            0,
+        ));
+        self.scroll_top = true;
+        self.screen = Screen::Session;
+    }
+
+    fn finish_session(&mut self) {
+        let bank = self.bank;
+        let Some(sess) = self.session.as_mut() else {
+            return;
+        };
+        let mut elapsed = sess.started.elapsed().as_secs();
+        if sess.time_limit_secs > 0 {
+            elapsed = elapsed.min(sess.time_limit_secs);
+        }
+        sess.elapsed_secs = elapsed;
+        let mut correct = 0usize;
+        let mut wrong = 0usize;
+        let mut blank = 0usize;
+        let mut fixed: Vec<u32> = Vec::new();
+        let mut failed_now: Vec<u32> = Vec::new();
+        for i in 0..sess.scoring.min(sess.qids.len()) {
+            let q = &bank.questions[sess.qids[i]];
+            match sess.answers[i] {
+                Some(a) if a == q.answer => {
+                    correct += 1;
+                    fixed.push(q.cod);
+                }
+                Some(_) => {
+                    wrong += 1;
+                    failed_now.push(q.cod);
+                }
+                None => blank += 1,
+            }
+        }
+        let score = correct as f32 - 0.5 * wrong as f32;
+        let passed = score >= sess.scoring as f32 * 0.5;
+        self.persisted.failed.retain(|c| !fixed.contains(c));
+        for c in failed_now {
+            if !self.persisted.failed.contains(&c) {
+                self.persisted.failed.push(c);
+            }
+        }
+        self.persisted.history.push(HistoryEntry {
+            ts: now_ts(),
+            title: sess.title.clone(),
+            kind: sess.kind.history_label().to_string(),
+            immediate: sess.immediate,
+            total: sess.scoring,
+            correct,
+            wrong,
+            blank,
+            score,
+            passed,
+        });
+        if self.persisted.history.len() > 200 {
+            let excess = self.persisted.history.len() - 200;
+            self.persisted.history.drain(0..excess);
+        }
+        self.save_persisted();
+        self.review_only_failed = false;
+        self.scroll_top = true;
+        self.screen = Screen::Result;
+    }
+
+    // -- screens ------------------------------------------------------------
+    fn render_home(&mut self, ui: &mut Ui) {
+        let w = ui.available_width();
+
+        // Header: saludo + botón de tema + logo
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 10.0;
+            let btn_w = 40.0;
+            let text_w = (w - 62.0 - btn_w - 20.0).max(120.0);
+            ui.vertical(|ui| {
+                ui.set_width(text_w);
+                ui.add_space(4.0);
+                ui.label(btext("Hola, futuro conductor.", 26.0, c_navy()));
+                ui.add_space(8.0);
+                let sub = match self.home_type {
+                    ExamType::Mercancias => {
+                        "Entrena para el CAP de mercancías (C / C+E) con el banco oficial, simulacros y tests por temario."
+                    }
+                    ExamType::Viajeros => {
+                        "Entrena para el CAP de viajeros (D) con el banco oficial, simulacros y tests por temario."
+                    }
+                };
+                ui.label(rtext(sub, 13.5, c_muted()));
+            });
+            if theme_toggle_button(ui).on_hover_text("Cambiar tema").clicked() {
+                let nd = !dark();
+                set_dark_theme(nd);
+                ui.ctx().set_theme(if nd { egui::ThemePreference::Dark } else { egui::ThemePreference::Light });
+                self.persisted.theme = Some(if nd { "dark".into() } else { "light".into() });
+                self.save_persisted();
+                setup_style(ui.ctx());
+                ui.ctx().request_repaint();
+            }
+            let (rect, _) = ui.allocate_exact_size(vec2(62.0, 62.0), Sense::hover());
+            let logo = egui::Image::new((self.logo.id(), vec2(62.0, 62.0)))
+                .corner_radius(CornerRadius::same(16));
+            ui.put(rect, logo);
+        });
+        ui.add_space(18.0);
+
+        let mut sel_type = self.home_type;
+        let mut sel_mod = self.home_modality;
+        let mut immediate = self.persisted.immediate;
+        let mut imm_changed = false;
+        let mut start = false;
+        let mut menu_click: Option<usize> = None;
+        let failed_n = self.persisted.failed.len();
+        let history_n = self.persisted.history.len();
+
+        let wide = w >= 860.0;
+        if wide {
+            let gap = 16.0;
+            let left_w = ((w - gap) * 0.57).floor();
+            let right_w = w - gap - left_w;
+            // Alineación superior: la columna derecha empieza a la misma altura que la izquierda.
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+                ui.spacing_mut().item_spacing.x = gap;
+                ui.allocate_ui_with_layout(
+                    vec2(left_w, 10.0),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        ui.set_width(left_w);
+                        setup_card(ui, &mut sel_type, &mut sel_mod);
+                    },
+                );
+                ui.allocate_ui_with_layout(
+                    vec2(right_w, 10.0),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        ui.set_width(right_w);
+                        correction_card(ui, &mut immediate, &mut imm_changed);
+                        ui.add_space(14.0);
+                        start_block(ui, sel_type, sel_mod, &mut start);
+                        ui.add_space(16.0);
+                        if let Some(i) = menu_card(ui, failed_n, history_n) {
+                            menu_click = Some(i);
+                        }
+                        footer_note(ui);
+                    },
+                );
+            });
+        } else {
+            setup_card(ui, &mut sel_type, &mut sel_mod);
+            ui.add_space(14.0);
+            correction_card(ui, &mut immediate, &mut imm_changed);
+            ui.add_space(14.0);
+            start_block(ui, sel_type, sel_mod, &mut start);
+            ui.add_space(16.0);
+            menu_click = menu_card(ui, failed_n, history_n);
+            footer_note(ui);
+        }
+
+        self.home_type = sel_type;
+        self.home_modality = sel_mod;
+        if imm_changed {
+            self.persisted.immediate = immediate;
+            self.save_persisted();
+        }
+        if start {
+            self.start_exam(sel_type, sel_mod);
+            return;
+        }
+        if let Some(i) = menu_click {
+            self.scroll_top = true;
+            match i {
+                0 => self.screen = Screen::Practice,
+                1 => self.start_review(),
+                2 => self.screen = Screen::History,
+                _ => {}
+            }
+        }
+    }
+
+    fn render_practice(&mut self, ui: &mut Ui) {
+        if top_bar(ui, "Practicar por objetivos") {
+            self.scroll_top = true;
+            self.screen = Screen::Home;
+            return;
+        }
+        ui.add_space(12.0);
+
+        let mut start = false;
+        surface(c_card(), 18, 20, Stroke::new(1.0, c_border())).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(stext("Cómo corregir", 14.5, c_navy()));
+            ui.add_space(6.0);
+            if correction_selector(ui, &mut self.persisted.immediate) {
+                self.save_persisted();
+            }
+            ui.add_space(14.0);
+            ui.label(stext("Número de preguntas", 14.5, c_navy()));
+            ui.add_space(6.0);
+            let w = ui.available_width();
+            let gap = 8.0;
+            let bw = ((w - gap * 3.0) / 4.0).max(56.0);
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = gap;
+                for c in [CountChoice::Ten, CountChoice::TwentyFive, CountChoice::Fifty, CountChoice::All] {
+                    let sel = self.practice_count == c;
+                    if paint_button(
+                        ui,
+                        bw,
+                        42.0,
+                        c.label(),
+                        if sel { c_green() } else { c_soft() },
+                        if sel { Color32::WHITE } else { c_text() },
+                        if sel { None } else { Some(c_border()) },
+                        12,
+                        14.0,
+                        true,
+                    )
+                    .clicked()
+                    {
+                        self.practice_count = c;
+                    }
+                }
+            });
+            ui.add_space(14.0);
+            if let Some(g) = self.groups.get(self.practice_sel) {
+                let n = self.practice_count.amount(g.count);
+                ui.label(stext(format!("Seleccionado: {}", g.title), 13.0, c_navy()));
+                ui.add_space(2.0);
+                ui.label(rtext(
+                    format!("{} preguntas disponibles · harás {} preguntas", fmt_int(g.count), fmt_int(n)),
+                    12.5,
+                    c_muted(),
+                ));
+            }
+            ui.add_space(12.0);
+            let n = self
+                .groups
+                .get(self.practice_sel)
+                .map(|g| self.practice_count.amount(g.count))
+                .unwrap_or(0);
+            if paint_button(
+                ui,
+                ui.available_width(),
+                50.0,
+                &format!("Comenzar práctica ({} preguntas)", n),
+                c_green(),
+                Color32::WHITE,
+                None,
+                14,
+                15.5,
+                true,
+            )
+            .clicked()
+            {
+                start = true;
+            }
+        });
+        if start {
+            self.start_practice();
+            return;
+        }
+
+        ui.add_space(16.0);
+        ui.label(btext("ELIGE UN OBJETIVO O UN BLOQUE", 11.5, c_muted()));
+        ui.add_space(6.0);
+        let mut sel = self.practice_sel;
+        surface(c_card(), 10, 20, Stroke::new(1.0, c_border())).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
+            for (i, g) in self.groups.iter().enumerate() {
+                let sub = format!("{} · {} preguntas", g.subtitle, fmt_int(g.count));
+                if group_row(ui, &g.title, &sub, i == sel).clicked() {
+                    sel = i;
+                }
+            }
+        });
+        self.practice_sel = sel;
+    }
+
+    fn render_session(&mut self, ui: &mut Ui, ctx: &egui::Context) {
+        if self.scroll_top {
+            ui.scroll_to_rect(
+                Rect::from_min_size(ui.cursor().min, vec2(1.0, 1.0)),
+                Some(egui::Align::TOP),
+            );
+            self.scroll_top = false;
+        }
+        let bank = self.bank;
+        let mut action = SessionAction::None;
+        let Some(sess) = self.session.as_mut() else {
+            self.screen = Screen::Home;
+            return;
+        };
+        let total = sess.qids.len();
+        if total == 0 {
+            self.session = None;
+            self.screen = Screen::Home;
+            return;
+        }
+        ctx.request_repaint_after(Duration::from_millis(500));
+        let cur = sess.cur.min(total - 1);
+        let w = ui.available_width();
+        let letter = ["A", "B", "C", "D"];
+        let elapsed = sess.started.elapsed().as_secs();
+        let has_limit = sess.time_limit_secs > 0;
+        let remaining = sess.time_limit_secs.saturating_sub(elapsed);
+        let time_up = has_limit && remaining == 0;
+
+        // Top bar
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            if paint_button(ui, 86.0, 38.0, "< Salir", c_card(), c_text(), Some(c_border()), 12, 13.5, true).clicked() {
+                action = SessionAction::Exit;
+            }
+            let timer_w = 96.0;
+            let title_w = (w - 86.0 - timer_w - 16.0).max(40.0);
+            ui.allocate_ui_with_layout(
+                vec2(title_w, 38.0),
+                egui::Layout::left_to_right(egui::Align::Center),
+                |ui| {
+                    ui.add(
+                        egui::Label::new(stext(sess.title.clone(), 14.0, c_navy())).truncate(),
+                    );
+                },
+            );
+            ui.allocate_ui_with_layout(
+                vec2(timer_w, 38.0),
+                egui::Layout::right_to_left(egui::Align::Center),
+                |ui| {
+                    let (txt, col) = if has_limit {
+                        (
+                            fmt_time(remaining),
+                            if remaining < 60 { c_red() } else { c_navy() },
+                        )
+                    } else {
+                        (fmt_time(elapsed), c_navy())
+                    };
+                    ui.label(btext(txt, 16.0, col));
+                },
+            );
+        });
+
+        // Progress
+        ui.add_space(10.0);
+        let answered_count = sess.answers.iter().filter(|a| a.is_some()).count();
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = vec2(8.0, 4.0);
+            ui.label(stext(format!("Pregunta {} de {}", cur + 1, total), 14.0, c_text()));
+            ui.label(rtext(format!("· {} contestadas", answered_count), 12.5, c_muted()));
+            if cur >= sess.scoring {
+                chip(ui, "RESERVA · No puntúa", c_amber_bg(), c_amber());
+            }
+            if has_limit {
+                ui.label(rtext("· tiempo restante", 12.0, c_muted()));
+            }
+        });
+        ui.add_space(6.0);
+        let (bar_rect, _) = ui.allocate_exact_size(vec2(w, 8.0), Sense::hover());
+        {
+            let p = ui.painter_at(bar_rect);
+            p.rect_filled(bar_rect, CornerRadius::same(4), c_soft_2());
+            let frac = (cur as f32 + 1.0) / total as f32;
+            if frac > 0.0 {
+                let fr = Rect::from_min_size(bar_rect.min, vec2(bar_rect.width() * frac, bar_rect.height()));
+                p.rect_filled(fr, CornerRadius::same(4), if cur >= sess.scoring { Color32::from_rgb(230, 160, 40) } else { c_green() });
+            }
+        }
+
+        if time_up {
+            ui.add_space(10.0);
+            surface(c_amber_bg(), 12, 14, Stroke::new(1.0, c_amber_line())).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(mtext("Se ha agotado el tiempo. El examen se corrige ahora.", 13.0, c_amber()));
+            });
+        }
+
+        // Question card
+        ui.add_space(14.0);
+        let q = &bank.questions[sess.qids[cur]];
+        let answered_opt = sess.answers[cur];
+        let revealed = sess.immediate && answered_opt.is_some();
+        let q_place = q.section.place();
+        let q_title = objective_title(q.objective);
+
+        surface(c_card(), 20, 20, Stroke::new(1.0, c_border())).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+                chip(ui, q_place, c_soft_2(), c_muted());
+                if !q.objective.is_empty() {
+                    chip(
+                        ui,
+                        &format!("{} · {}", key_label(q.objective), q_title),
+                        c_soft_2(),
+                        c_muted(),
+                    );
+                }
+            });
+            ui.add_space(10.0);
+            ui.label(mtext(&q.text, 17.5, c_navy()));
+            ui.add_space(16.0);
+
+            for i in 0..4 {
+                let style = if revealed {
+                    if i as u8 == q.answer {
+                        OptStyle::Correct
+                    } else if Some(i as u8) == answered_opt {
+                        OptStyle::Wrong
+                    } else {
+                        OptStyle::Dim
+                    }
+                } else if Some(i as u8) == answered_opt {
+                    OptStyle::Selected
+                } else {
+                    OptStyle::Normal
+                };
+                let resp = option_row(ui, letter[i], &q.options[i], style, !revealed && !time_up);
+                if resp.clicked() {
+                    sess.answers[cur] = Some(i as u8);
+                }
+                ui.add_space(8.0);
+            }
+
+            if revealed {
+                let correct = answered_opt == Some(q.answer);
+                let (exp_fill, exp_stroke, title_col) = if correct {
+                    (c_green_tint(), c_green_line(), c_green())
+                } else {
+                    (c_red_bg(), c_red_line(), c_red())
+                };
+                surface(exp_fill, 16, 16, Stroke::new(1.0, exp_stroke)).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(btext(
+                        if correct { "Respuesta correcta" } else { "Respuesta incorrecta" },
+                        14.5,
+                        title_col,
+                    ));
+                    ui.add_space(4.0);
+                    ui.label(rtext(
+                        format!(
+                            "Respuesta correcta: {} - {}",
+                            letter[q.answer as usize], q.options[q.answer as usize]
+                        ),
+                        13.5,
+                        c_text(),
+                    ));
+                    if let Some(a) = answered_opt {
+                        if a != q.answer {
+                            ui.add_space(2.0);
+                            ui.label(rtext(
+                                format!(
+                                    "Tu respuesta: {} - {}",
+                                    letter[a as usize], q.options[a as usize]
+                                ),
+                                13.5,
+                                c_red(),
+                            ));
+                        }
+                    }
+                    if !q.norma.is_empty() {
+                        ui.add_space(6.0);
+                        ui.label(rtext(format!("Norma: {}", q.norma), 12.5, c_muted()));
+                    }
+                    if !q.referencia.is_empty()
+                        && q.referencia != "Sin referencias doctrinales"
+                        && q.referencia != q.norma
+                    {
+                        ui.label(rtext(format!("Referencia doctrinal: {}", q.referencia), 12.5, c_muted()));
+                    }
+                });
+            }
+        });
+
+        // Footer
+        ui.add_space(12.0);
+        if sess.immediate {
+            if answered_opt.is_some() || time_up {
+                let is_last = cur + 1 >= total;
+                let label = if is_last || time_up { "Ver resultados" } else { "Siguiente pregunta >" };
+                if paint_button(ui, w, 52.0, label, c_green(), Color32::WHITE, None, 14, 15.5, true).clicked() {
+                    if is_last || time_up {
+                        action = SessionAction::Finish;
+                    } else {
+                        action = SessionAction::Goto(cur + 1);
+                    }
+                }
+            } else {
+                ui.label(rtext(
+                    "Selecciona una respuesta. La corrección es inmediata.",
+                    12.5,
+                    c_muted(),
+                ));
+            }
+        } else {
+            let bsp = 10.0;
+            let bw = ((w - bsp) / 2.0).max(84.0);
+            let is_last = cur + 1 >= total;
+            let finish_label = match sess.kind {
+                SessionKind::Exam(_, _) => "Finalizar examen",
+                _ => "Finalizar y corregir",
+            };
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = bsp;
+                if paint_button(
+                    ui,
+                    bw,
+                    50.0,
+                    "< Anterior",
+                    c_card(),
+                    c_text(),
+                    Some(c_border()),
+                    14,
+                    14.5,
+                    cur > 0 && !time_up,
+                )
+                .clicked()
+                    && cur > 0
+                {
+                    action = SessionAction::Goto(cur - 1);
+                }
+                let next_label = if is_last { finish_label } else { "Siguiente >" };
+                if paint_button(
+                    ui,
+                    bw,
+                    50.0,
+                    next_label,
+                    c_green(),
+                    Color32::WHITE,
+                    None,
+                    14,
+                    14.5,
+                    !time_up,
+                )
+                .clicked()
+                {
+                    if is_last {
+                        sess.confirm_finish = true;
+                    } else {
+                        action = SessionAction::Goto(cur + 1);
+                    }
+                }
+            });
+
+            ui.add_space(14.0);
+            surface(c_card(), 14, 18, Stroke::new(1.0, c_border())).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(rtext("Navegación rápida", 12.0, c_muted()));
+                ui.add_space(6.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+                    for i in 0..total {
+                        let (rect, r) = ui.allocate_exact_size(vec2(30.0, 28.0), Sense::click());
+                        let p = ui.painter_at(rect);
+                        let (fill, tc, st) = if i == cur {
+                            (c_green(), Color32::WHITE, Stroke::NONE)
+                        } else if sess.answers[i].is_some() {
+                            (c_green_bg(), c_green(), Stroke::NONE)
+                        } else {
+                            (c_soft(), c_muted(), Stroke::new(1.0, c_border()))
+                        };
+                        p.rect(rect, CornerRadius::same(8), fill, st, StrokeKind::Inside);
+                        p.text(
+                            rect.center(),
+                            Align2::CENTER_CENTER,
+                            format!("{}", i + 1),
+                            f_semi(11.0),
+                            tc,
+                        );
+                        if r.hovered() {
+                            ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+                        }
+                        if r.clicked() {
+                            action = SessionAction::Goto(i);
+                        }
+                    }
+                });
+            });
+
+            if sess.confirm_finish && !time_up {
+                let unanswered = sess.answers.iter().filter(|a| a.is_none()).count();
+                ui.add_space(12.0);
+                surface(c_amber_bg(), 16, 16, Stroke::new(1.0, c_amber_line())).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(mtext(
+                        format!(
+                            "¿Finalizar ya? Quedan {} preguntas sin contestar. Las no contestadas no puntúan.",
+                            unanswered
+                        ),
+                        13.0,
+                        c_text(),
+                    ));
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 10.0;
+                        if paint_button(ui, 150.0, 42.0, "Sí, finalizar", c_green(), Color32::WHITE, None, 12, 14.0, true).clicked() {
+                            action = SessionAction::Finish;
+                        }
+                        if paint_button(ui, 110.0, 42.0, "Cancelar", c_card(), c_text(), Some(c_border()), 12, 14.0, true).clicked() {
+                            sess.confirm_finish = false;
+                        }
+                    });
+                });
+            }
+        }
+
+        if time_up {
+            action = SessionAction::Finish;
+        }
+
+        match action {
+            SessionAction::Exit => {
+                self.session = None;
+                self.scroll_top = true;
+                self.screen = Screen::Home;
+            }
+            SessionAction::Goto(i) => {
+                if let Some(s) = self.session.as_mut() {
+                    s.cur = i.min(s.qids.len().saturating_sub(1));
+                    s.confirm_finish = false;
+                }
+                self.scroll_top = true;
+            }
+            SessionAction::Finish => {
+                self.finish_session();
+            }
+            SessionAction::None => {}
+        }
+    }
+
+    fn render_result(&mut self, ui: &mut Ui) {
+        let bank = self.bank;
+        if self.scroll_top {
+            ui.scroll_to_rect(
+                Rect::from_min_size(ui.cursor().min, vec2(1.0, 1.0)),
+                Some(egui::Align::TOP),
+            );
+            self.scroll_top = false;
+        }
+        let Some(sess) = self.session.as_mut() else {
+            self.screen = Screen::Home;
+            return;
+        };
+        let total = sess.qids.len();
+        let scoring = sess.scoring;
+        let letter = ["A", "B", "C", "D"];
+        let mut correct = 0usize;
+        let mut wrong = 0usize;
+        let mut blank = 0usize;
+        for i in 0..scoring.min(total) {
+            let q = &bank.questions[sess.qids[i]];
+            match sess.answers[i] {
+                Some(a) if a == q.answer => correct += 1,
+                Some(_) => wrong += 1,
+                None => blank += 1,
+            }
+        }
+        let score = correct as f32 - 0.5 * wrong as f32;
+        let min_score = scoring as f32 * 0.5;
+        let passed = score >= min_score;
+        let exam_cfg = match sess.kind {
+            SessionKind::Exam(t, m) => Some((t, m)),
+            _ => None,
+        };
+        let w = ui.available_width();
+        let mut go_home = false;
+        let mut retry: Option<(ExamType, Modality)> = None;
+        let mut go_practice = false;
+
+        // Score card
+        surface(c_card(), 20, 22, Stroke::new(1.0, c_border())).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(stext(sess.title.clone(), 13.0, c_muted()));
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = vec2(8.0, 4.0);
+                ui.label(btext(fmt_score(score), 40.0, c_navy()));
+                ui.label(rtext(format!("/ {} puntos", scoring), 14.0, c_muted()));
+                ui.add_space(8.0);
+                status_badge(ui, passed);
+            });
+            ui.add_space(2.0);
+            ui.label(rtext(
+                format!("Mínimo para aprobar: {} puntos", fmt_score(min_score)),
+                12.5,
+                c_muted(),
+            ));
+            if let Some((t, _m)) = exam_cfg {
+                let mut c_ok = 0usize;
+                let mut c_tot = 0usize;
+                let mut s_ok = 0usize;
+                let mut s_tot = 0usize;
+                for i in 0..scoring.min(total) {
+                    let q = &bank.questions[sess.qids[i]];
+                    let ok = sess.answers[i] == Some(q.answer);
+                    if q.section == Section::S1 {
+                        c_tot += 1;
+                        if ok {
+                            c_ok += 1;
+                        }
+                    } else {
+                        s_tot += 1;
+                        if ok {
+                            s_ok += 1;
+                        }
+                    }
+                }
+                ui.add_space(2.0);
+                let parts = if c_tot > 0 {
+                    format!(
+                        "Parte común: {}/{} aciertos · Especialidad ({}): {}/{} aciertos",
+                        c_ok, c_tot, t.label(), s_ok, s_tot
+                    )
+                } else {
+                    format!("Especialidad ({}): {}/{} aciertos", t.label(), s_ok, s_tot)
+                };
+                ui.label(stext(parts, 12.5, c_navy()));
+            }
+            if sess.kind == SessionKind::Review && self.persisted.failed.is_empty() {
+                ui.add_space(4.0);
+                ui.label(stext("¡Has corregido todos tus fallos! La lista de fallos está vacía.", 13.0, c_green()));
+            }
+            ui.add_space(16.0);
+            let stats: Vec<(&str, String, Color32)> = vec![
+                ("Aciertos (+1)", format!("{}", correct), c_green()),
+                ("Errores (-0,5)", format!("{}", wrong), c_red()),
+                ("En blanco (0)", format!("{}", blank), c_muted()),
+                ("Preguntas", format!("{}", scoring), c_navy()),
+                ("Tiempo", fmt_time(sess.elapsed_secs), c_navy()),
+            ];
+            stat_grid(ui, &stats);
+        });
+
+        ui.add_space(14.0);
+        if paint_button(
+            ui,
+            w,
+            48.0,
+            if sess.review_all { "Ocultar revisión" } else { "Revisar respuestas" },
+            c_card(),
+            c_navy(),
+            Some(c_border()),
+            14,
+            14.5,
+            true,
+        )
+        .clicked()
+        {
+            sess.review_all = !sess.review_all;
+        }
+        ui.add_space(10.0);
+        let bsp = 10.0;
+        let bw = ((w - bsp) / 2.0).max(84.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = bsp;
+            if let Some((t, m)) = exam_cfg {
+                if paint_button(ui, bw, 50.0, "Repetir simulacro", c_green(), Color32::WHITE, None, 14, 14.5, true).clicked() {
+                    retry = Some((t, m));
+                }
+            } else if paint_button(ui, bw, 50.0, "Practicar otro tema", c_green(), Color32::WHITE, None, 14, 14.5, true).clicked() {
+                go_practice = true;
+            }
+            if paint_button(ui, bw, 50.0, "Volver al inicio", c_card(), c_text(), Some(c_border()), 14, 14.5, true).clicked() {
+                go_home = true;
+            }
+        });
+
+        if sess.review_all {
+            ui.add_space(14.0);
+            let mut only_failed = self.review_only_failed;
+            ui.checkbox(
+                &mut only_failed,
+                rtext("Mostrar solo las falladas y en blanco", 13.0, c_text()),
+            );
+            self.review_only_failed = only_failed;
+            ui.add_space(8.0);
+            for i in 0..total {
+                let q = &bank.questions[sess.qids[i]];
+                let a = sess.answers[i];
+                let ok = a == Some(q.answer);
+                if self.review_only_failed && ok {
+                    continue;
+                }
+                let bcol = if ok {
+                    c_green_line()
+                } else if a.is_none() {
+                    c_border()
+                } else {
+                    c_red_line()
+                };
+                surface(c_card(), 16, 16, Stroke::new(1.0, bcol)).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+                        chip(ui, &format!("{}", i + 1), c_soft_2(), c_muted());
+                        if i >= scoring {
+                            chip(ui, "Reserva", c_amber_bg(), c_amber());
+                        }
+                        if ok {
+                            chip(ui, "Correcta", c_green_bg(), c_green());
+                        } else if a.is_none() {
+                            chip(ui, "En blanco", c_amber_bg(), c_amber());
+                        } else {
+                            chip(ui, "Fallada", c_red_bg(), c_red());
+                        }
+                    });
+                    ui.add_space(6.0);
+                    ui.label(mtext(&q.text, 15.0, c_navy()));
+                    ui.add_space(6.0);
+                    for (idx, opt) in q.options.iter().enumerate() {
+                        let is_ans = idx as u8 == q.answer;
+                        let is_mine = Some(idx as u8) == a;
+                        let (col, txt) = if is_ans {
+                            (c_green(), format!("{} - {}  (correcta)", letter[idx], opt))
+                        } else if is_mine {
+                            (c_red(), format!("{} - {}  (tu respuesta)", letter[idx], opt))
+                        } else {
+                            (c_muted(), format!("{} - {}", letter[idx], opt))
+                        };
+                        ui.label(if is_ans { mtext(txt, 12.5, col) } else { rtext(txt, 12.5, col) });
+                    }
+                    if a.is_none() {
+                        ui.add_space(4.0);
+                        ui.label(rtext(
+                            format!(
+                                "Sin contestar · Respuesta correcta: {}",
+                                letter[q.answer as usize]
+                            ),
+                            12.5,
+                            c_amber(),
+                        ));
+                    }
+                    if !q.norma.is_empty() {
+                        ui.add_space(6.0);
+                        ui.label(rtext(format!("Norma: {}", q.norma), 12.0, c_muted()));
+                    }
+                    if !q.referencia.is_empty()
+                        && q.referencia != "Sin referencias doctrinales"
+                        && q.referencia != q.norma
+                    {
+                        ui.label(rtext(format!("Referencia doctrinal: {}", q.referencia), 12.0, c_muted()));
+                    }
+                });
+                ui.add_space(8.0);
+            }
+        }
+
+        if let Some((t, m)) = retry {
+            self.start_exam(t, m);
+        } else if go_practice {
+            self.scroll_top = true;
+            self.screen = Screen::Practice;
+        } else if go_home {
+            self.scroll_top = true;
+            self.screen = Screen::Home;
+        }
+    }
+
+    fn render_history(&mut self, ui: &mut Ui) {
+        if top_bar(ui, "Historial") {
+            self.scroll_top = true;
+            self.screen = Screen::Home;
+            return;
+        }
+        ui.add_space(12.0);
+        if self.persisted.history.is_empty() {
+            surface(c_card(), 20, 20, Stroke::new(1.0, c_border())).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(btext("Aún no hay tests guardados", 17.0, c_navy()));
+                ui.add_space(6.0);
+                ui.label(rtext(
+                    "Cuando termines un simulacro, una práctica o un repaso, verás aquí tu resultado. El historial se guarda solo en este dispositivo.",
+                    13.0,
+                    c_muted(),
+                ));
+            });
+            return;
+        }
+        let m = self.persisted.history.len();
+        let mut clear_now = false;
+        ui.label(rtext(format!("{} tests guardados en este dispositivo", m), 12.5, c_muted()));
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            if self.history_confirm_clear {
+                if paint_button(ui, 190.0, 40.0, "Sí, borrar historial", c_red(), Color32::WHITE, None, 12, 13.0, true).clicked() {
+                    clear_now = true;
+                }
+                if paint_button(ui, 100.0, 40.0, "Cancelar", c_card(), c_text(), Some(c_border()), 12, 13.0, true).clicked() {
+                    self.history_confirm_clear = false;
+                }
+            } else if paint_button(
+                ui,
+                160.0,
+                40.0,
+                "Borrar historial",
+                c_card(),
+                c_red(),
+                Some(c_red_line()),
+                12,
+                13.0,
+                true,
+            )
+            .clicked()
+            {
+                self.history_confirm_clear = true;
+            }
+        });
+        if clear_now {
+            self.persisted.history.clear();
+            self.history_confirm_clear = false;
+            self.save_persisted();
+            return;
+        }
+        ui.add_space(12.0);
+        let entries: Vec<HistoryEntry> = self.persisted.history.iter().rev().cloned().collect();
+        for e in &entries {
+            history_row(ui, e);
+            ui.add_space(8.0);
+        }
+    }
+}
+
+enum SessionAction {
+    None,
+    Exit,
+    Goto(usize),
+    Finish,
+}
+
+impl eframe::App for CapApp {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // Si el usuario no ha elegido tema, se usa el tema del sistema (y se actualiza si cambia).
+        if self.persisted.theme.is_none() {
+            if let Some(sys) = ctx.system_theme() {
+                let sys_dark = sys == egui::Theme::Dark;
+                if sys_dark != dark() {
+                    set_dark_theme(sys_dark);
+                    setup_style(ctx);
+                }
+            }
+        }
+        egui::CentralPanel::default()
+            .frame(egui::Frame {
+                fill: c_bg(),
+                inner_margin: Margin::ZERO,
+                ..Default::default()
+            })
+            .show(ctx, |ui| {
+                ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                    let outer = ui.available_width();
+                    let max_w = match self.screen {
+                        Screen::Home => 1320.0,
+                        Screen::Session | Screen::Result => 940.0,
+                        Screen::Practice | Screen::History => 900.0,
+                    };
+                    let w = outer.min(max_w);
+                    let min_pad = if outer > 700.0 { 28.0 } else { 12.0 };
+                    let pad = ((outer - w) * 0.5).max(min_pad);
+                    let inner_w = (outer - pad * 2.0).max(200.0);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 0.0;
+                        ui.add_space(pad);
+                        ui.vertical(|ui| {
+                            ui.set_width(inner_w);
+                            ui.add_space(24.0);
+                            if self.scroll_top {
+                                ui.scroll_to_rect(
+                                    Rect::from_min_size(ui.cursor().min, vec2(1.0, 1.0)),
+                                    Some(egui::Align::TOP),
+                                );
+                                self.scroll_top = false;
+                            }
+                            match self.screen {
+                                Screen::Home => self.render_home(ui),
+                                Screen::Practice => self.render_practice(ui),
+                                Screen::Session => self.render_session(ui, ctx),
+                                Screen::Result => self.render_result(ui),
+                                Screen::History => self.render_history(ui),
+                            }
+                            ui.add_space(28.0);
+                        });
+                    });
+                });
+            });
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Styling
+// ---------------------------------------------------------------------------
+fn setup_style(ctx: &egui::Context) {
+    let mut visuals = if dark() { egui::Visuals::dark() } else { egui::Visuals::light() };
+    visuals.panel_fill = c_bg();
+    visuals.window_fill = c_bg();
+    visuals.extreme_bg_color = c_card();
+    visuals.override_text_color = Some(c_text());
+    visuals.selection.bg_fill = c_green();
+    visuals.selection.stroke = Stroke::new(1.0, Color32::WHITE);
+    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, c_border());
+    visuals.widgets.inactive.bg_fill = c_card();
+    visuals.widgets.hovered.bg_fill = c_soft_2();
+    visuals.widgets.active.bg_fill = c_border();
+    visuals.widgets.inactive.corner_radius = CornerRadius::same(8);
+    visuals.widgets.hovered.corner_radius = CornerRadius::same(8);
+    visuals.widgets.active.corner_radius = CornerRadius::same(8);
+    ctx.set_visuals(visuals);
+
+    let mut style = (*ctx.style()).clone();
+    style.spacing.item_spacing = vec2(8.0, 6.0);
+    style.spacing.button_padding = vec2(12.0, 8.0);
+    style.text_styles.insert(
+        egui::TextStyle::Body,
+        FontId::new(13.5, FontFamily::Proportional),
+    );
+    style.text_styles.insert(
+        egui::TextStyle::Button,
+        FontId::new(13.5, fam_med()),
+    );
+    style.text_styles.insert(
+        egui::TextStyle::Small,
+        FontId::new(11.5, FontFamily::Proportional),
+    );
+    ctx.set_style(style);
+}
+
+// ---------------------------------------------------------------------------
+// UI helpers
+// ---------------------------------------------------------------------------
+fn surface(fill: Color32, margin: i8, radius: u8, stroke: Stroke) -> egui::Frame {
+    egui::Frame {
+        inner_margin: Margin::same(margin),
+        outer_margin: Margin::ZERO,
+        fill,
+        stroke,
+        corner_radius: CornerRadius::same(radius),
+        ..Default::default()
+    }
+}
+
+fn chip(ui: &mut Ui, text: &str, fill: Color32, color: Color32) {
+    egui::Frame {
+        inner_margin: Margin::symmetric(8, 4),
+        outer_margin: Margin::ZERO,
+        fill,
+        stroke: Stroke::NONE,
+        corner_radius: CornerRadius::same(8),
+        ..Default::default()
+    }
+    .show(ui, |ui| {
+        ui.label(stext(text, 10.5, color));
+    });
+}
+
+fn setup_card(ui: &mut Ui, sel_type: &mut ExamType, sel_mod: &mut Modality) {
+    surface(c_card(), 20, 22, Stroke::new(1.0, c_border())).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        step_header(
+            ui,
+            "01",
+            "¿Qué CAP estás preparando?",
+            "Elige la especialidad que quieres estudiar.",
+        );
+        ui.add_space(12.0);
+        let inner = ui.available_width();
+        let two = inner >= 400.0;
+        let cw = if two { (inner - 12.0) / 2.0 } else { inner };
+        let ch = if two { 92.0 } else { 78.0 };
+        let mut new_type: Option<ExamType> = None;
+        if two {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 12.0;
+                if choice_card(ui, cw, ch, ChoiceKind::Mercancias, *sel_type == ExamType::Mercancias).clicked() {
+                    new_type = Some(ExamType::Mercancias);
+                }
+                if choice_card(ui, cw, ch, ChoiceKind::Viajeros, *sel_type == ExamType::Viajeros).clicked() {
+                    new_type = Some(ExamType::Viajeros);
+                }
+            });
+        } else {
+            if choice_card(ui, cw, ch, ChoiceKind::Mercancias, *sel_type == ExamType::Mercancias).clicked() {
+                new_type = Some(ExamType::Mercancias);
+            }
+            ui.add_space(10.0);
+            if choice_card(ui, cw, ch, ChoiceKind::Viajeros, *sel_type == ExamType::Viajeros).clicked() {
+                new_type = Some(ExamType::Viajeros);
+            }
+        }
+        if let Some(t) = new_type {
+            *sel_type = t;
+        }
+        ui.add_space(20.0);
+        step_header(
+            ui,
+            "02",
+            "¿Qué examen necesitas?",
+            "La modalidad determina el número y el tiempo del simulacro.",
+        );
+        ui.add_space(12.0);
+        let mut new_mod: Option<Modality> = None;
+        if two {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 12.0;
+                if choice_card(ui, cw, ch, ChoiceKind::Inicial, *sel_mod == Modality::Inicial).clicked() {
+                    new_mod = Some(Modality::Inicial);
+                }
+                if choice_card(ui, cw, ch, ChoiceKind::Ampliacion, *sel_mod == Modality::Ampliacion).clicked() {
+                    new_mod = Some(Modality::Ampliacion);
+                }
+            });
+        } else {
+            if choice_card(ui, cw, ch, ChoiceKind::Inicial, *sel_mod == Modality::Inicial).clicked() {
+                new_mod = Some(Modality::Inicial);
+            }
+            ui.add_space(10.0);
+            if choice_card(ui, cw, ch, ChoiceKind::Ampliacion, *sel_mod == Modality::Ampliacion).clicked() {
+                new_mod = Some(Modality::Ampliacion);
+            }
+        }
+        if let Some(m) = new_mod {
+            *sel_mod = m;
+        }
+        ui.add_space(18.0);
+        let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
+        ui.painter_at(r).rect_filled(r, CornerRadius::ZERO, c_border());
+        ui.add_space(12.0);
+        ui.label(rtext("Configuración seleccionada", 12.5, c_muted()));
+        ui.add_space(3.0);
+        ui.label(btext(
+            format!("{} · {}", sel_type.full_label(), sel_mod.label()),
+            15.0,
+            c_navy(),
+        ));
+        ui.add_space(8.0);
+        ui.label(rtext(sel_mod.structure_line(*sel_type), 11.5, c_muted()));
+    });
+}
+
+fn correction_card(ui: &mut Ui, immediate: &mut bool, changed: &mut bool) {
+    surface(c_card(), 18, 20, Stroke::new(1.0, c_border())).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.label(stext("Cómo corregir", 14.5, c_navy()));
+        ui.add_space(8.0);
+        if correction_selector(ui, immediate) {
+            *changed = true;
+        }
+        ui.add_space(8.0);
+        ui.label(rtext(correction_help(*immediate), 12.5, c_muted()));
+    });
+}
+
+fn start_block(ui: &mut Ui, _t: ExamType, m: Modality, start: &mut bool) {
+    let w = ui.available_width();
+    if paint_button(ui, w, 56.0, "Comenzar simulacro", c_green(), Color32::WHITE, None, 16, 16.5, true).clicked() {
+        *start = true;
+    }
+    ui.add_space(8.0);
+    ui.label(rtext(m.rules_line(), 12.0, c_muted()));
+}
+
+fn footer_note(ui: &mut Ui) {
+    ui.add_space(14.0);
+    ui.label(rtext(
+        "Banco oficial del Ministerio de Transportes (marzo 2026). Las preguntas solo tienen efectos informativos. Esta app replica el formato oficial del examen.",
+        11.0,
+        c_muted(),
+    ));
+}
+
+fn paint_button(
+    ui: &mut Ui,
+    width: f32,
+    height: f32,
+    text: &str,
+    fill: Color32,
+    text_col: Color32,
+    border: Option<Color32>,
+    radius: u8,
+    size: f32,
+    enabled: bool,
+) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(
+        vec2(width, height),
+        if enabled { Sense::click() } else { Sense::hover() },
+    );
+    let p = ui.painter_at(rect);
+    let hovered = enabled && resp.hovered();
+    let mut bg = fill;
+    let mut tc = text_col;
+    let mut bd = border;
+    if !enabled {
+        bg = c_soft_2();
+        tc = c_muted();
+        bd = None;
+    } else if hovered {
+        bg = fill.gamma_multiply(0.92);
+    }
+    let st = match bd {
+        Some(c) => Stroke::new(1.1, c),
+        None => Stroke::NONE,
+    };
+    p.rect(rect, CornerRadius::same(radius), bg, st, StrokeKind::Inside);
+    p.text(rect.center(), Align2::CENTER_CENTER, text, f_semi(size), tc);
+    if hovered {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp
+}
+
+fn correction_selector(ui: &mut Ui, immediate: &mut bool) -> bool {
+    let w = ui.available_width();
+    let gap = 8.0;
+    let bw = ((w - gap) / 2.0).max(90.0);
+    let mut changed = false;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = gap;
+        let sel = *immediate;
+        if paint_button(
+            ui,
+            bw,
+            42.0,
+            "Inmediata",
+            if sel { c_green_tint() } else { c_soft() },
+            if sel { c_green() } else { c_text() },
+            Some(if sel { c_green() } else { c_border() }),
+            12,
+            13.5,
+            true,
+        )
+        .clicked()
+            && !sel
+        {
+            *immediate = true;
+            changed = true;
+        }
+        if paint_button(
+            ui,
+            bw,
+            42.0,
+            "Al finalizar",
+            if !sel { c_green_tint() } else { c_soft() },
+            if !sel { c_green() } else { c_text() },
+            Some(if !sel { c_green() } else { c_border() }),
+            12,
+            13.5,
+            true,
+        )
+        .clicked()
+            && sel
+        {
+            *immediate = false;
+            changed = true;
+        }
+    });
+    changed
+}
+
+fn correction_help(immediate: bool) -> &'static str {
+    if immediate {
+        "Corrección inmediata: ves la solución y la explicación al responder cada pregunta."
+    } else {
+        "Corrección al finalizar: respondes todas las preguntas y ves los resultados al terminar, como en el examen real."
+    }
+}
+
+fn step_header(ui: &mut Ui, num: &str, title: &str, sub: &str) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 12.0;
+        let (rect, _) = ui.allocate_exact_size(vec2(38.0, 38.0), Sense::hover());
+        let p = ui.painter_at(rect);
+        p.rect_filled(rect, CornerRadius::same(11), c_green_bg());
+        p.text(rect.center(), Align2::CENTER_CENTER, num, f_bold(12.5), c_green());
+        ui.vertical(|ui| {
+            ui.label(btext(title, 16.0, c_navy()));
+            ui.add_space(1.0);
+            ui.label(rtext(sub, 12.0, c_muted()));
+        });
+    });
+}
+
+#[derive(Clone, Copy)]
+enum ChoiceKind {
+    Mercancias,
+    Viajeros,
+    Inicial,
+    Ampliacion,
+}
+
+impl ChoiceKind {
+    fn title(self) -> &'static str {
+        match self {
+            Self::Mercancias => "Mercancías",
+            Self::Viajeros => "Viajeros",
+            Self::Inicial => "CAP inicial",
+            Self::Ampliacion => "Ampliación / promoción",
+        }
+    }
+    fn subtitle(self) -> &'static str {
+        match self {
+            Self::Mercancias => "Camión C / C+E",
+            Self::Viajeros => "Autobús D",
+            Self::Inicial => "100 preguntas · 2 horas",
+            Self::Ampliacion => "25 preguntas · 30 minutos",
+        }
+    }
+}
+
+fn choice_card(ui: &mut Ui, w: f32, h: f32, kind: ChoiceKind, selected: bool) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click());
+    let hover = resp.hovered();
+    let p = ui.painter_at(rect);
+    let fill = if selected {
+        c_green_tint()
+    } else if hover {
+        c_soft_2()
+    } else {
+        c_soft()
+    };
+    let stroke = if selected {
+        Stroke::new(1.6, c_green_line())
+    } else if hover {
+        Stroke::new(1.2, c_muted())
+    } else {
+        Stroke::new(1.0, c_border())
+    };
+    p.rect(rect, CornerRadius::same(16), fill, stroke, StrokeKind::Inside);
+
+    // Icono
+    let icon_rect = Rect::from_min_size(pos2(rect.min.x + 14.0, rect.center().y - 12.0), vec2(28.0, 24.0));
+    match kind {
+        ChoiceKind::Mercancias => truck_icon(&p, icon_rect),
+        ChoiceKind::Viajeros => bus_icon(&p, icon_rect),
+        ChoiceKind::Inicial => memo_icon(&p, icon_rect),
+        ChoiceKind::Ampliacion => arrows_icon(&p, icon_rect),
+    }
+
+    // Texto con ajuste de línea
+    let text_x = rect.min.x + 50.0;
+    let right_pad = if selected { 26.0 } else { 12.0 };
+    let tw = (rect.max.x - text_x - right_pad).max(40.0);
+    let compact = w < 185.0;
+    let title_f = f_semi(if compact { 12.5 } else { 14.0 });
+    let sub_f = f_reg(if compact { 10.0 } else { 11.0 });
+    let tg = p.layout(kind.title().to_owned(), title_f, c_navy(), tw);
+    let th = tg.size().y;
+    let sg = p.layout(kind.subtitle().to_owned(), sub_f, c_muted(), tw);
+    let gap = 2.0;
+    let total = th + gap + sg.size().y;
+    let top = rect.center().y - total / 2.0;
+    p.galley(pos2(text_x, top), tg, c_navy());
+    p.galley(pos2(text_x, top + th + gap), sg, c_muted());
+
+    if selected {
+        check_circle(&p, pos2(rect.max.x - 16.0, rect.min.y + 16.0), 8.5);
+    }
+    if hover {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp
+}
+
+#[derive(Clone, Copy)]
+enum MenuIcon {
+    Target,
+    Repeat,
+    Clock,
+}
+
+fn menu_card(ui: &mut Ui, failed_n: usize, history_n: usize) -> Option<usize> {
+    let w = ui.available_width();
+    let items: [(&str, String, MenuIcon, bool); 3] = [
+        (
+            "Practicar por objetivos",
+            "Elige tema y número de preguntas".to_string(),
+            MenuIcon::Target,
+            true,
+        ),
+        (
+            "Repasar fallos",
+            if failed_n == 0 {
+                "Sin fallos guardados todavía".to_string()
+            } else {
+                format!("{} preguntas falladas guardadas", failed_n)
+            },
+            MenuIcon::Repeat,
+            failed_n > 0,
+        ),
+        (
+            "Historial",
+            if history_n == 0 {
+                "Aún no has hecho ningún test".to_string()
+            } else {
+                format!("{} tests realizados", history_n)
+            },
+            MenuIcon::Clock,
+            true,
+        ),
+    ];
+    let row_h = 66.0;
+    let pad_y = 6.0;
+    let total_h = items.len() as f32 * row_h + pad_y * 2.0;
+    let (rect, _) = ui.allocate_exact_size(vec2(w, total_h), Sense::hover());
+    let p = ui.painter_at(rect);
+    p.rect(rect, CornerRadius::same(20), c_card(), Stroke::new(1.0, c_border()), StrokeKind::Inside);
+
+    let mut clicked = None;
+    for (i, (title, sub, icon, enabled)) in items.iter().enumerate() {
+        let r = Rect::from_min_size(
+            pos2(rect.min.x + 1.0, rect.min.y + pad_y + i as f32 * row_h),
+            vec2(rect.width() - 2.0, row_h),
+        );
+        let resp = ui.interact(
+            r,
+            ui.id().with(("menu_row", i)),
+            if *enabled { Sense::click() } else { Sense::hover() },
+        );
+        let hover = *enabled && resp.hovered();
+        let p = ui.painter_at(r);
+        if hover {
+            p.rect(
+                r,
+                CornerRadius::same(15),
+                c_soft(),
+                Stroke::NONE,
+                StrokeKind::Inside,
+            );
+        }
+        let tile = Rect::from_min_size(pos2(r.min.x + 14.0, r.center().y - 18.0), vec2(36.0, 36.0));
+        let icon_col = if *enabled {
+            c_green()
+        } else {
+            c_muted()
+        };
+        p.rect_filled(tile, CornerRadius::same(11), c_green_bg());
+        draw_menu_icon(&p, tile, *icon, icon_col);
+
+        let tx = r.min.x + 62.0;
+        p.text(
+            pos2(tx, r.center().y - 10.0),
+            Align2::LEFT_CENTER,
+            *title,
+            f_semi(13.5),
+            if *enabled { c_navy() } else { c_muted() },
+        );
+        p.text(
+            pos2(tx, r.center().y + 11.0),
+            Align2::LEFT_CENTER,
+            sub,
+            f_reg(11.0),
+            c_muted(),
+        );
+        let cx = r.max.x - 20.0;
+        let cy = r.center().y;
+        let col = if hover {
+            c_green()
+        } else {
+            c_muted()
+        };
+        p.line_segment([pos2(cx - 3.0, cy - 5.0), pos2(cx + 2.0, cy)], Stroke::new(1.8, col));
+        p.line_segment([pos2(cx + 2.0, cy), pos2(cx - 3.0, cy + 5.0)], Stroke::new(1.8, col));
+        if hover {
+            ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+        }
+        if resp.clicked() {
+            clicked = Some(i);
+        }
+        if i + 1 < items.len() {
+            let sep = Rect::from_min_size(pos2(r.min.x + 62.0, r.max.y), vec2(r.width() - 78.0, 1.0));
+            p.rect_filled(sep, CornerRadius::ZERO, c_border());
+        }
+    }
+    clicked
+}
+
+/// Botón de tema: solo un emoji (luna si el tema es claro, sol si es oscuro).
+fn theme_toggle_button(ui: &mut Ui) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
+    let p = ui.painter_at(rect);
+    let hover = resp.hovered();
+    let fill = if hover { c_soft_2() } else { c_card() };
+    let stroke = Stroke::new(1.1, if hover { c_green_line() } else { c_border() });
+    p.rect(rect, CornerRadius::same(12), fill, stroke, StrokeKind::Inside);
+    let emoji = if dark() { "☀" } else { "🌙" };
+    p.text(rect.center(), Align2::CENTER_CENTER, emoji, f_reg(20.0), c_navy());
+    if hover {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp
+}
+
+fn top_bar(ui: &mut Ui, title: &str) -> bool {
+    let w = ui.available_width();
+    let mut back = false;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        if paint_button(ui, 86.0, 38.0, "< Volver", c_card(), c_text(), Some(c_border()), 12, 13.5, true).clicked() {
+            back = true;
+        }
+        let tw = (w - 94.0).max(60.0);
+        ui.allocate_ui_with_layout(
+            vec2(tw, 38.0),
+            egui::Layout::left_to_right(egui::Align::Center),
+            |ui| {
+                ui.add(egui::Label::new(btext(title, 17.0, c_navy())).truncate());
+            },
+        );
+    });
+    back
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum OptStyle {
+    Normal,
+    Selected,
+    Correct,
+    Wrong,
+    Dim,
+}
+
+fn option_row(ui: &mut Ui, letter: &str, text: &str, style: OptStyle, enabled: bool) -> egui::Response {
+    let width = ui.available_width();
+    let (fill, border, text_col, badge_fill, badge_col) = match style {
+        OptStyle::Normal => (c_soft(), c_border(), c_navy(), c_soft_2(), c_muted()),
+        OptStyle::Selected => (c_green_tint(), c_green_line(), c_navy(), c_green(), Color32::WHITE),
+        OptStyle::Correct => (
+            c_green_bg(),
+            c_green_line(),
+            c_ok_text(),
+            c_green(),
+            Color32::WHITE,
+        ),
+        OptStyle::Wrong => (
+            c_red_bg(),
+            c_red(),
+            c_bad_text(),
+            c_red(),
+            Color32::WHITE,
+        ),
+        OptStyle::Dim => (
+            c_soft(),
+            c_border(),
+            c_muted(),
+            c_soft_2(),
+            c_muted(),
+        ),
+    };
+    let pad = 14.0;
+    let badge_w = 28.0;
+    let text_w = (width - pad * 2.0 - badge_w - 12.0).max(60.0);
+    let galley = ui
+        .painter()
+        .layout(text.to_owned(), f_med(14.5), text_col, text_w);
+    let h = (galley.size().y + pad * 2.0).max(52.0);
+    let (rect, resp) = ui.allocate_exact_size(
+        vec2(width, h),
+        if enabled { Sense::click() } else { Sense::hover() },
+    );
+    let hovered = enabled && resp.hovered();
+    let p = ui.painter_at(rect);
+    let mut bg = fill;
+    let mut bd = border;
+    if hovered {
+        bg = c_green_tint();
+        bd = c_green_line();
+    }
+    p.rect(
+        rect,
+        CornerRadius::same(14),
+        bg,
+        Stroke::new(if hovered { 1.6 } else { 1.1 }, bd),
+        StrokeKind::Inside,
+    );
+    let br = Rect::from_min_size(
+        pos2(rect.min.x + pad, rect.center().y - badge_w / 2.0),
+        vec2(badge_w, badge_w),
+    );
+    p.rect_filled(br, CornerRadius::same(8), badge_fill);
+    p.text(br.center(), Align2::CENTER_CENTER, letter, f_bold(13.0), badge_col);
+    let tp = pos2(
+        rect.min.x + pad + badge_w + 12.0,
+        rect.center().y - galley.size().y / 2.0,
+    );
+    p.galley(tp, galley, text_col);
+    if hovered {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp
+}
+
+fn group_row(ui: &mut Ui, title: &str, subtitle: &str, selected: bool) -> egui::Response {
+    let w = ui.available_width();
+    let stroke = if selected {
+        Stroke::new(1.6, c_green_line())
+    } else {
+        Stroke::new(1.0, c_border())
+    };
+    let fill = if selected { c_green_tint() } else { c_soft() };
+    let ir = surface(fill, 11, 14, stroke).show(ui, |ui| {
+        ui.set_width((w - 6.0).max(80.0));
+        ui.horizontal(|ui| {
+            let (r, _) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::hover());
+            let p = ui.painter_at(r);
+            if selected {
+                check_circle(&p, r.center(), 9.0);
+            } else {
+                p.circle_stroke(r.center(), 8.5, Stroke::new(1.6, c_muted()));
+            }
+            ui.vertical(|ui| {
+                ui.set_width((ui.available_width() - 4.0).max(80.0));
+                ui.label(stext(title, 13.0, if selected { c_green() } else { c_navy() }));
+                ui.add_space(1.0);
+                ui.label(rtext(subtitle, 11.0, c_muted()));
+            });
+        });
+    });
+    let resp = ir.response.interact(Sense::click());
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp
+}
+
+fn status_badge(ui: &mut Ui, passed: bool) {
+    let (rect, _) = ui.allocate_exact_size(vec2(112.0, 40.0), Sense::hover());
+    let p = ui.painter_at(rect);
+    let (fill, col, txt) = if passed {
+        (c_green_bg(), c_green(), "APTO")
+    } else {
+        (c_red_bg(), c_red(), "NO APTO")
+    };
+    p.rect_filled(rect, CornerRadius::same(12), fill);
+    p.text(rect.center(), Align2::CENTER_CENTER, txt, f_bold(17.0), col);
+}
+
+fn stat_grid(ui: &mut Ui, stats: &[(&str, String, Color32)]) {
+    let w = ui.available_width();
+    let cols = if w >= 400.0 { stats.len().max(1) } else { 2 };
+    let gap = 8.0;
+    let cw = ((w - gap * (cols as f32 - 1.0)) / cols as f32).max(80.0);
+    let mut first = true;
+    for chunk in stats.chunks(cols) {
+        if !first {
+            ui.add_space(gap);
+        }
+        first = false;
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = gap;
+            for (label, value, color) in chunk {
+                stat_box(ui, cw, 78.0, label, value, *color);
+            }
+        });
+    }
+}
+
+fn stat_box(ui: &mut Ui, w: f32, h: f32, label: &str, value: &str, color: Color32) {
+    let (rect, _) = ui.allocate_exact_size(vec2(w, h), Sense::hover());
+    let p = ui.painter_at(rect);
+    p.rect(
+        rect,
+        CornerRadius::same(14),
+        c_soft(),
+        Stroke::new(1.0, c_border()),
+        StrokeKind::Inside,
+    );
+    p.text(
+        pos2(rect.min.x + 12.0, rect.min.y + 12.0),
+        Align2::LEFT_TOP,
+        label,
+        f_reg(10.5),
+        c_muted(),
+    );
+    p.text(
+        pos2(rect.min.x + 12.0, rect.max.y - 12.0),
+        Align2::LEFT_BOTTOM,
+        value,
+        f_bold(20.0),
+        color,
+    );
+}
+
+fn history_row(ui: &mut Ui, e: &HistoryEntry) {
+    let w = ui.available_width();
+    surface(c_card(), 14, 18, Stroke::new(1.0, c_border())).show(ui, |ui| {
+        ui.set_width((w - 6.0).max(80.0));
+        ui.horizontal(|ui| {
+            let right_w = 104.0;
+            let left_w = (ui.available_width() - right_w - 8.0).max(80.0);
+            ui.vertical(|ui| {
+                ui.set_width(left_w);
+                ui.label(stext(&e.title, 13.5, c_navy()));
+                ui.add_space(2.0);
+                ui.label(rtext(
+                    format!(
+                        "{} · {} · {}",
+                        fmt_date(e.ts),
+                        e.kind,
+                        if e.immediate { "Corrección inmediata" } else { "Al finalizar" }
+                    ),
+                    11.0,
+                    c_muted(),
+                ));
+                ui.add_space(2.0);
+                ui.label(rtext(
+                    format!("{} aciertos · {} fallos · {} en blanco", e.correct, e.wrong, e.blank),
+                    11.0,
+                    c_muted(),
+                ));
+            });
+            ui.vertical(|ui| {
+                ui.set_width(right_w);
+                ui.with_layout(egui::Layout::top_down(egui::Align::Max), |ui| {
+                    ui.label(btext(format!("{} pts", fmt_score(e.score)), 17.0, c_navy()));
+                    ui.add_space(2.0);
+                    if e.kind == "Simulacro" {
+                        if e.passed {
+                            chip(ui, "APTO", c_green_bg(), c_green());
+                        } else {
+                            chip(ui, "NO APTO", c_red_bg(), c_red());
+                        }
+                    } else if e.passed {
+                        chip(ui, "Bien", c_green_bg(), c_green());
+                    } else {
+                        chip(ui, "A repasar", c_amber_bg(), c_amber());
+                    }
+                });
+            });
+        });
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Icons (dibujados con el painter)
+// ---------------------------------------------------------------------------
+fn check_circle(p: &egui::Painter, c: Pos2, r: f32) {
+    p.circle_filled(c, r, c_green());
+    p.line_segment(
+        [pos2(c.x - r * 0.45, c.y + r * 0.02), pos2(c.x - r * 0.12, c.y + r * 0.36)],
+        Stroke::new(1.8, Color32::WHITE),
+    );
+    p.line_segment(
+        [pos2(c.x - r * 0.12, c.y + r * 0.36), pos2(c.x + r * 0.48, c.y - r * 0.34)],
+        Stroke::new(1.8, Color32::WHITE),
+    );
+}
+
+#[allow(dead_code)]
+fn cap_icon(p: &egui::Painter, c: Pos2, size: f32, color: Color32) {
+    let w = size * 0.5;
+    let pts = vec![
+        pos2(c.x, c.y - w * 0.55),
+        pos2(c.x + w * 1.05, c.y - w * 0.08),
+        pos2(c.x, c.y + w * 0.40),
+        pos2(c.x - w * 1.05, c.y - w * 0.08),
+    ];
+    p.add(Shape::convex_polygon(pts, color, Stroke::NONE));
+    let base = Rect::from_min_max(
+        pos2(c.x - w * 0.42, c.y + w * 0.16),
+        pos2(c.x + w * 0.42, c.y + w * 0.62),
+    );
+    p.rect_filled(
+        base,
+        CornerRadius {
+            nw: 2,
+            ne: 2,
+            sw: 10,
+            se: 10,
+        },
+        color,
+    );
+    p.line_segment(
+        [pos2(c.x + w * 0.98, c.y - w * 0.08), pos2(c.x + w * 0.98, c.y + w * 0.42)],
+        Stroke::new(2.0, color),
+    );
+    p.circle_filled(pos2(c.x + w * 0.98, c.y + w * 0.45), 2.6, color);
+}
+
+fn truck_icon(p: &egui::Painter, r: Rect) {
+    let w = r.width();
+    let h = r.height();
+    let dark = Color32::from_rgb(30, 41, 59);
+    let body = Rect::from_min_max(
+        pos2(r.min.x + 0.06 * w, r.min.y + 0.24 * h),
+        pos2(r.min.x + 0.64 * w, r.min.y + 0.70 * h),
+    );
+    p.rect_filled(body, CornerRadius::same(3), Color32::from_rgb(245, 158, 11));
+    let cab = Rect::from_min_max(
+        pos2(r.min.x + 0.68 * w, r.min.y + 0.38 * h),
+        pos2(r.min.x + 0.98 * w, r.min.y + 0.70 * h),
+    );
+    p.rect_filled(cab, CornerRadius::same(3), Color32::from_rgb(59, 130, 246));
+    let win = Rect::from_min_max(
+        pos2(r.min.x + 0.74 * w, r.min.y + 0.44 * h),
+        pos2(r.min.x + 0.90 * w, r.min.y + 0.54 * h),
+    );
+    p.rect_filled(win, CornerRadius::same(1), Color32::WHITE);
+    p.circle_filled(pos2(r.min.x + 0.22 * w, r.min.y + 0.76 * h), 0.14 * h, dark);
+    p.circle_filled(pos2(r.min.x + 0.80 * w, r.min.y + 0.76 * h), 0.14 * h, dark);
+}
+
+fn bus_icon(p: &egui::Painter, r: Rect) {
+    let w = r.width();
+    let h = r.height();
+    let blue = Color32::from_rgb(59, 130, 246);
+    let dark = Color32::from_rgb(30, 41, 59);
+    let body = Rect::from_min_max(
+        pos2(r.min.x + 0.10 * w, r.min.y + 0.12 * h),
+        pos2(r.min.x + 0.90 * w, r.min.y + 0.76 * h),
+    );
+    p.rect_filled(body, CornerRadius::same(5), blue);
+    let wy0 = r.min.y + 0.22 * h;
+    let wy1 = r.min.y + 0.44 * h;
+    for k in 0..3 {
+        let x0 = r.min.x + (0.18 + 0.23 * k as f32) * w;
+        let x1 = x0 + 0.17 * w;
+        p.rect_filled(
+            Rect::from_min_max(pos2(x0, wy0), pos2(x1, wy1)),
+            CornerRadius::same(2),
+            Color32::WHITE,
+        );
+    }
+    p.circle_filled(pos2(r.min.x + 0.28 * w, r.min.y + 0.80 * h), 0.12 * h, dark);
+    p.circle_filled(pos2(r.min.x + 0.72 * w, r.min.y + 0.80 * h), 0.12 * h, dark);
+}
+
+fn memo_icon(p: &egui::Painter, r: Rect) {
+    let w = r.width();
+    let h = r.height();
+    let body = Rect::from_min_max(
+        pos2(r.min.x + 0.16 * w, r.min.y + 0.10 * h),
+        pos2(r.min.x + 0.80 * w, r.min.y + 0.88 * h),
+    );
+    p.rect_filled(body, CornerRadius::same(3), Color32::from_rgb(226, 232, 242));
+    p.rect_stroke(
+        body,
+        CornerRadius::same(3),
+        Stroke::new(1.2, Color32::from_rgb(148, 163, 184)),
+        StrokeKind::Inside,
+    );
+    for k in 0..3 {
+        let y = r.min.y + (0.28 + 0.16 * k as f32) * h;
+        p.line_segment(
+            [pos2(r.min.x + 0.26 * w, y), pos2(r.min.x + 0.68 * w, y)],
+            Stroke::new(1.5, Color32::from_rgb(120, 140, 165)),
+        );
+    }
+    let pts = vec![
+        pos2(r.min.x + 0.58 * w, r.min.y + 0.80 * h),
+        pos2(r.min.x + 0.90 * w, r.min.y + 0.44 * h),
+        pos2(r.min.x + 0.98 * w, r.min.y + 0.56 * h),
+        pos2(r.min.x + 0.68 * w, r.min.y + 0.92 * h),
+    ];
+    p.add(Shape::convex_polygon(
+        pts,
+        Color32::from_rgb(245, 158, 11),
+        Stroke::NONE,
+    ));
+    p.line_segment(
+        [
+            pos2(r.min.x + 0.58 * w, r.min.y + 0.80 * h),
+            pos2(r.min.x + 0.68 * w, r.min.y + 0.92 * h),
+        ],
+        Stroke::new(2.0, Color32::from_rgb(234, 88, 12)),
+    );
+}
+
+fn arrows_icon(p: &egui::Painter, r: Rect) {
+    let w = r.width();
+    let h = r.height();
+    let body = Rect::from_min_max(
+        pos2(r.min.x + 0.10 * w, r.min.y + 0.16 * h),
+        pos2(r.min.x + 0.90 * w, r.min.y + 0.84 * h),
+    );
+    p.rect_filled(body, CornerRadius::same(5), Color32::from_rgb(59, 130, 246));
+    let white = Color32::WHITE;
+    let y1 = r.min.y + 0.38 * h;
+    p.line_segment(
+        [pos2(r.min.x + 0.26 * w, y1), pos2(r.min.x + 0.72 * w, y1)],
+        Stroke::new(2.0, white),
+    );
+    p.add(Shape::convex_polygon(
+        vec![
+            pos2(r.min.x + 0.72 * w, y1 - 0.10 * h),
+            pos2(r.min.x + 0.84 * w, y1),
+            pos2(r.min.x + 0.72 * w, y1 + 0.10 * h),
+        ],
+        white,
+        Stroke::NONE,
+    ));
+    let y2 = r.min.y + 0.62 * h;
+    p.line_segment(
+        [pos2(r.min.x + 0.74 * w, y2), pos2(r.min.x + 0.28 * w, y2)],
+        Stroke::new(2.0, white),
+    );
+    p.add(Shape::convex_polygon(
+        vec![
+            pos2(r.min.x + 0.28 * w, y2 - 0.10 * h),
+            pos2(r.min.x + 0.16 * w, y2),
+            pos2(r.min.x + 0.28 * w, y2 + 0.10 * h),
+        ],
+        white,
+        Stroke::NONE,
+    ));
+}
+
+fn draw_menu_icon(p: &egui::Painter, tile: Rect, icon: MenuIcon, col: Color32) {
+    let c = tile.center();
+    match icon {
+        MenuIcon::Target => {
+            p.circle_stroke(c, 8.0, Stroke::new(2.0, col));
+            p.circle_filled(c, 3.0, col);
+        }
+        MenuIcon::Repeat => {
+            let a1 = pos2(c.x - 7.0, c.y - 2.5);
+            let a2 = pos2(c.x + 5.0, c.y - 2.5);
+            p.line_segment([a1, a2], Stroke::new(2.0, col));
+            p.add(Shape::convex_polygon(
+                vec![
+                    pos2(a2.x - 1.0, a2.y - 4.0),
+                    pos2(a2.x + 3.0, a2.y),
+                    pos2(a2.x - 1.0, a2.y + 4.0),
+                ],
+                col,
+                Stroke::NONE,
+            ));
+            let b1 = pos2(c.x + 7.0, c.y + 2.5);
+            let b2 = pos2(c.x - 5.0, c.y + 2.5);
+            p.line_segment([b1, b2], Stroke::new(2.0, col));
+            p.add(Shape::convex_polygon(
+                vec![
+                    pos2(b2.x + 1.0, b2.y - 4.0),
+                    pos2(b2.x - 3.0, b2.y),
+                    pos2(b2.x + 1.0, b2.y + 4.0),
+                ],
+                col,
+                Stroke::NONE,
+            ));
+        }
+        MenuIcon::Clock => {
+            p.circle_stroke(c, 8.0, Stroke::new(2.0, col));
+            p.line_segment([c, pos2(c.x, c.y - 4.5)], Stroke::new(2.0, col));
+            p.line_segment([c, pos2(c.x + 3.5, c.y + 1.5)], Stroke::new(2.0, col));
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Data helpers / utils
+// ---------------------------------------------------------------------------
+fn build_groups(bank: &Bank) -> Vec<Group> {
+    let mut v = Vec::new();
+    for t in [ExamType::Mercancias, ExamType::Viajeros] {
+        let count = bank
+            .questions
+            .iter()
+            .filter(|q| t.sections().contains(&q.section))
+            .count();
+        v.push(Group {
+            title: format!("Examen completo · {}", t.label()),
+            subtitle: t.sections_label().to_string(),
+            sections: t.sections().to_vec(),
+            objective: None,
+            count,
+        });
+    }
+    for o in OBJECTIVES {
+        let count = bank
+            .questions
+            .iter()
+            .filter(|q| q.section == o.section && q.objective == o.key)
+            .count();
+        if count == 0 {
+            continue;
+        }
+        v.push(Group {
+            title: format!("{} · {}", key_label(o.key), o.title),
+            subtitle: o.section.place().to_string(),
+            sections: vec![o.section],
+            objective: Some(o.key),
+            count,
+        });
+    }
+    v
+}
+
+struct Rng(u64);
+
+impl Rng {
+    fn new(seed: u64) -> Self {
+        Self(seed.max(1))
+    }
+    fn next_u64(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.0 = x;
+        x
+    }
+    fn below(&mut self, n: usize) -> usize {
+        if n == 0 {
+            0
+        } else {
+            (self.next_u64() % n as u64) as usize
+        }
+    }
+}
+
+fn shuffle<T>(v: &mut [T], rng: &mut Rng) {
+    for i in (1..v.len()).rev() {
+        let j = rng.below(i + 1);
+        v.swap(i, j);
+    }
+}
+
+fn seed() -> u64 {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(0x9E37_79B9_7F4A_7C15);
+    let addr = &now as *const u64 as u64;
+    now ^ addr.rotate_left(17) ^ 0xA5A5_5A5A_1234_5678
+}
+
+fn now_ts() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+fn fmt_date(ts: i64) -> String {
+    chrono::DateTime::from_timestamp(ts, 0)
+        .map(|dt| dt.with_timezone(&chrono::Local).format("%d/%m/%Y %H:%M").to_string())
+        .unwrap_or_default()
+}
+
+fn fmt_score(score: f32) -> String {
+    let s = if score.abs() < 0.005 { 0.0 } else { score };
+    format!("{:.2}", s).replace('.', ",")
+}
+
+fn fmt_time(secs: u64) -> String {
+    let m = secs / 60;
+    let s = secs % 60;
+    format!("{:02}:{:02}", m, s)
+}
+
+fn fmt_int(n: usize) -> String {
+    let s = n.to_string();
+    let mut out = String::new();
+    let len = s.len();
+    for (i, c) in s.chars().enumerate() {
+        if i > 0 && (len - i) % 3 == 0 {
+            out.push('.');
+        }
+        out.push(c);
+    }
+    out
+}
+
+
+// ---------------------------------------------------------------------------
+// Selección oficial de preguntas
+// ---------------------------------------------------------------------------
+fn objective_pools(bank: &Bank, section: Section) -> Vec<(&'static str, Vec<usize>)> {
+    OBJECTIVES
+        .iter()
+        .filter(|o| o.section == section)
+        .map(|o| {
+            let ids: Vec<usize> = bank
+                .questions
+                .iter()
+                .enumerate()
+                .filter(|(_, q)| q.section == section && q.objective == o.key)
+                .map(|(i, _)| i)
+                .collect();
+            (o.key, ids)
+        })
+        .filter(|(_, ids)| !ids.is_empty())
+        .collect()
+}
+
+/// Reparte `quota` preguntas entre objetivos: al menos 1 por objetivo y el resto
+/// proporcional al tamaño de cada objetivo (método del resto mayor).
+fn allocate_quota(counts: &[usize], quota: usize) -> Vec<usize> {
+    let n = counts.len();
+    if n == 0 {
+        return Vec::new();
+    }
+    let mut alloc = vec![0usize; n];
+    if quota <= n {
+        let mut order: Vec<usize> = (0..n).collect();
+        order.sort_by(|&a, &b| counts[b].cmp(&counts[a]));
+        for &i in order.iter().take(quota) {
+            alloc[i] = 1;
+        }
+        return alloc;
+    }
+    let total: usize = counts.iter().sum();
+    for a in alloc.iter_mut() {
+        *a = 1;
+    }
+    if total == 0 {
+        return alloc;
+    }
+    let remaining = quota - n;
+    let mut frac: Vec<(usize, f64)> = Vec::with_capacity(n);
+    let mut assigned = 0usize;
+    for i in 0..n {
+        let exact = remaining as f64 * counts[i] as f64 / total as f64;
+        let floor = exact.floor();
+        let base = (floor as usize).min(counts[i].saturating_sub(1));
+        alloc[i] += base;
+        assigned += base;
+        frac.push((i, exact - floor));
+    }
+    let mut left = remaining.saturating_sub(assigned);
+    frac.sort_by(|a, b| {
+        b.1.partial_cmp(&a.1)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(counts[b.0].cmp(&counts[a.0]))
+    });
+    let mut k = 0usize;
+    while left > 0 && !frac.is_empty() && k < 100_000 {
+        let i = frac[k % frac.len()].0;
+        if alloc[i] < counts[i] {
+            alloc[i] += 1;
+            left -= 1;
+        }
+        k += 1;
+    }
+    alloc
+}
+
+/// Elige `quota` preguntas de una sección garantizando al menos una por objetivo.
+fn select_by_objectives(bank: &Bank, section: Section, quota: usize, rng: &mut Rng) -> Vec<usize> {
+    let pools = objective_pools(bank, section);
+    let counts: Vec<usize> = pools.iter().map(|(_, ids)| ids.len()).collect();
+    let available: usize = counts.iter().sum();
+    let alloc = allocate_quota(&counts, quota.min(available));
+    let mut out = Vec::new();
+    for ((_, ids), n) in pools.iter().zip(alloc.iter()) {
+        let mut v = ids.clone();
+        shuffle(&mut v, rng);
+        v.truncate(*n);
+        out.extend(v);
+    }
+    out
+}
+
+fn select_random(
+    bank: &Bank,
+    section: Section,
+    n: usize,
+    exclude: &[usize],
+    rng: &mut Rng,
+) -> Vec<usize> {
+    let mut pool: Vec<usize> = bank
+        .questions
+        .iter()
+        .enumerate()
+        .filter(|(i, q)| q.section == section && !exclude.contains(i))
+        .map(|(i, _)| i)
+        .collect();
+    shuffle(&mut pool, rng);
+    pool.truncate(n);
+    pool
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn official_exam_structure() {
+        let bk = bank();
+        let mut rng = Rng::new(2026);
+        for t in [ExamType::Mercancias, ExamType::Viajeros] {
+            let common = select_by_objectives(bk, Section::S1, 75, &mut rng);
+            let spec = select_by_objectives(bk, t.specialty_section(), 25, &mut rng);
+            assert_eq!(common.len(), 75);
+            assert_eq!(spec.len(), 25);
+            let mut all = common.clone();
+            all.extend(spec.clone());
+            all.sort_unstable();
+            all.dedup();
+            assert_eq!(all.len(), 100, "sin preguntas repetidas");
+
+            for o in OBJECTIVES.iter().filter(|o| o.section == Section::S1) {
+                assert!(
+                    common.iter().any(|&i| bk.questions[i].objective == o.key),
+                    "falta el objetivo común {}",
+                    o.key
+                );
+            }
+            for o in OBJECTIVES.iter().filter(|o| o.section == t.specialty_section()) {
+                assert!(
+                    spec.iter().any(|&i| bk.questions[i].objective == o.key),
+                    "falta el objetivo de especialidad {}",
+                    o.key
+                );
+            }
+
+            // Ampliación: 25 preguntas de la especialidad, con todos sus objetivos.
+            let amp = select_by_objectives(bk, t.specialty_section(), 25, &mut rng);
+            assert_eq!(amp.len(), 25);
+            for o in OBJECTIVES.iter().filter(|o| o.section == t.specialty_section()) {
+                assert!(
+                    amp.iter().any(|&i| bk.questions[i].objective == o.key),
+                    "ampliación sin objetivo {}",
+                    o.key
+                );
+            }
+
+            // Reserva: 3 preguntas distintas de las 100 que puntúan.
+            let r1 = select_random(bk, Section::S1, 2, &all, &mut rng);
+            let r2 = select_random(bk, t.specialty_section(), 1, &all, &mut rng);
+            assert_eq!(r1.len(), 2);
+            assert_eq!(r2.len(), 1);
+            for i in r1.iter().chain(r2.iter()) {
+                assert!(!all.contains(i));
+            }
+        }
+    }
+}

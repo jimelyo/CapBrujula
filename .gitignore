@@ -1,0 +1,6 @@
+/target/
+/dist/CapBrujula-data/
+.cloud-attachments/
+.freebuff/
+keystore/
+*.jks
