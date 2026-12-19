@@ -1405,25 +1405,8 @@ impl CapApp {
                 }
             });
             ui.add_space(8.0);
-            let save_label = if q_saved {
-                "★ Guardada para repasar"
-            } else {
-                "☆ Guardar para repasar"
-            };
-            if paint_button(
-                ui,
-                210.0,
-                34.0,
-                save_label,
-                if q_saved { c_amber_bg() } else { c_soft() },
-                if q_saved { c_amber() } else { c_text() },
-                Some(if q_saved { c_amber_line() } else { c_border() }),
-                10,
-                12.5,
-                true,
-            )
-            .clicked()
-            {
+            let save_resp = bookmark_button(ui, q_saved);
+            if save_resp.clicked() {
                 toggle_saved = true;
             }
             ui.add_space(10.0);
@@ -2635,7 +2618,7 @@ fn menu_card(
         (
             "Preguntas guardadas",
             if saved_q_n == 0 {
-                "Marca preguntas con ☆ para repasarlas aquí".to_string()
+                "Marca preguntas con 🔖 para repasarlas aquí".to_string()
             } else {
                 format!("{} preguntas guardadas para repasar", saved_q_n)
             },
@@ -2737,6 +2720,46 @@ fn menu_card(
         }
     }
     clicked
+}
+
+/// Botón de guardar la pregunta para repasar: solo un emoji (🔖 guardar / ⭐ guardada).
+fn bookmark_button(ui: &mut Ui, saved: bool) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(44.0, 38.0), Sense::click());
+    let p = ui.painter_at(rect);
+    let hover = resp.hovered();
+    let fill = if saved {
+        c_amber_bg()
+    } else if hover {
+        c_soft_2()
+    } else {
+        c_card()
+    };
+    let stroke = Stroke::new(
+        1.1,
+        if saved {
+            c_amber()
+        } else if hover {
+            c_green_line()
+        } else {
+            c_border()
+        },
+    );
+    p.rect(rect, CornerRadius::same(12), fill, stroke, StrokeKind::Inside);
+    p.text(
+        rect.center(),
+        Align2::CENTER_CENTER,
+        if saved { "⭐" } else { "🔖" },
+        f_reg(20.0),
+        c_navy(),
+    );
+    if hover {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp.on_hover_text(if saved {
+        "Guardada para repasar (pulsa para quitarla)"
+    } else {
+        "Guardar para repasar después"
+    })
 }
 
 /// Botón de tema: solo un emoji (luna si el tema es claro, sol si es oscuro).
