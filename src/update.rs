@@ -1,8 +1,11 @@
 //! Auto-actualización desde las releases de GitHub (jimelyo/CapBrujula).
 
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+
+static CHECKING: AtomicBool = AtomicBool::new(false);
 
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const RELEASES_PAGE: &str = "https://github.com/jimelyo/CapBrujula/releases/latest";
@@ -10,8 +13,16 @@ const API_URL: &str = "https://api.github.com/repos/jimelyo/CapBrujula/releases/
 
 #[derive(Clone, Debug)]
 pub enum UpdateState {
-    /// Sin novedades, comprobando o sin conexión.
+    /// Sin novedades o sin comprobación hecha.
     None,
+    /// Comprobación manual en curso.
+    Checking,
+    /// Comprobación manual: ya se tiene la última versión.
+    UpToDate {
+        version: String,
+    },
+    /// Comprobación manual sin conexión o con error.
+    Error,
     Downloading {
         version: String,
     },
@@ -43,61 +54,94 @@ fn set_state(handle: &UpdateHandle, ctx: &eframe::egui::Context, state: UpdateSt
     ctx.request_repaint();
 }
 
-/// Lanza la comprobación de versión en segundo plano.
+/// Lanza la comprobación de versión en segundo plano (al inicio y cada 30 minutos).
 pub fn start_check(ctx: eframe::egui::Context) -> UpdateHandle {
     let handle: UpdateHandle = Arc::new(Mutex::new(UpdateState::None));
     let h = handle.clone();
     std::thread::spawn(move || loop {
-        if let Some(info) = fetch_latest() {
-            if is_newer(&info.version, CURRENT_VERSION) {
-                #[cfg(windows)]
-                {
-                    set_state(
-                        &h,
-                        &ctx,
-                        UpdateState::Downloading {
-                            version: info.version.clone(),
-                        },
-                    );
-                    match download_windows(&info.version, &info.asset_url) {
-                        Some(file) => set_state(
-                            &h,
-                            &ctx,
-                            UpdateState::Ready {
-                                version: info.version,
-                                file,
-                                html_url: info.html_url,
-                            },
-                        ),
-                        None => set_state(
-                            &h,
-                            &ctx,
-                            UpdateState::Failed {
-                                version: info.version,
-                                html_url: info.html_url,
-                            },
-                        ),
-                    }
-                }
-                #[cfg(not(windows))]
-                {
-                    set_state(
-                        &h,
-                        &ctx,
-                        UpdateState::Available {
-                            version: info.version,
-                            url: info.asset_url,
-                            html_url: info.html_url,
-                        },
-                    );
-                }
-                return;
-            }
+        if run_check(&h, &ctx, false) {
+            return;
         }
         // Sin versión nueva (o sin conexión): se vuelve a mirar dentro de 30 minutos.
         std::thread::sleep(Duration::from_secs(30 * 60));
     });
     handle
+}
+
+/// Comprobación manual (botón «Buscar actualización»).
+pub fn check_now(ctx: eframe::egui::Context, handle: UpdateHandle) {
+    if CHECKING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    set_state(&handle, &ctx, UpdateState::Checking);
+    std::thread::spawn(move || {
+        run_check(&handle, &ctx, true);
+        CHECKING.store(false, Ordering::SeqCst);
+    });
+}
+
+/// Mira la última release en GitHub. Devuelve true si hay versión nueva (ya descargada o abierta).
+fn run_check(handle: &UpdateHandle, ctx: &eframe::egui::Context, manual: bool) -> bool {
+    let Some(info) = fetch_latest() else {
+        if manual {
+            set_state(handle, ctx, UpdateState::Error);
+        }
+        return false;
+    };
+    if !is_newer(&info.version, CURRENT_VERSION) {
+        if manual {
+            set_state(
+                handle,
+                ctx,
+                UpdateState::UpToDate {
+                    version: CURRENT_VERSION.to_string(),
+                },
+            );
+        }
+        return false;
+    }
+    #[cfg(windows)]
+    {
+        set_state(
+            handle,
+            ctx,
+            UpdateState::Downloading {
+                version: info.version.clone(),
+            },
+        );
+        match download_windows(&info.version, &info.asset_url) {
+            Some(file) => set_state(
+                handle,
+                ctx,
+                UpdateState::Ready {
+                    version: info.version,
+                    file,
+                    html_url: info.html_url,
+                },
+            ),
+            None => set_state(
+                handle,
+                ctx,
+                UpdateState::Failed {
+                    version: info.version,
+                    html_url: info.html_url,
+                },
+            ),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        set_state(
+            handle,
+            ctx,
+            UpdateState::Available {
+                version: info.version,
+                url: info.asset_url,
+                html_url: info.html_url,
+            },
+        );
+    }
+    true
 }
 
 struct ReleaseInfo {

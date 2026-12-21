@@ -869,6 +869,35 @@ impl CapApp {
         };
         match state {
             UpdateState::None => {}
+            UpdateState::Checking => {
+                ui.add_space(14.0);
+                surface(c_soft(), 14, 16, Stroke::new(1.0, c_border())).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(stext("Buscando actualización…", 13.5, c_navy()));
+                });
+            }
+            UpdateState::UpToDate { version } => {
+                ui.add_space(14.0);
+                surface(c_green_tint(), 14, 16, Stroke::new(1.0, c_green_line())).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.horizontal(|ui| {
+                        ui.label(stext(format!("Ya tienes la última versión ({}).", version), 13.5, c_green()));
+                        let bw = 80.0;
+                        if paint_button(ui, bw, 34.0, "Cerrar", c_card(), c_text(), Some(c_border()), 10, 12.5, true).clicked() {
+                            set_state(UpdateState::None);
+                        }
+                    });
+                });
+            }
+            UpdateState::Error => {
+                ui.add_space(14.0);
+                surface(c_amber_bg(), 14, 16, Stroke::new(1.0, c_amber_line())).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(stext("No se pudo comprobar la actualización.", 13.5, c_amber()));
+                    ui.add_space(2.0);
+                    ui.label(rtext("Revisa la conexión a internet e inténtalo otra vez.", 12.5, c_text()));
+                });
+            }
             UpdateState::Downloading { version } => {
                 ui.add_space(14.0);
                 surface(c_soft(), 14, 16, Stroke::new(1.0, c_border())).show(ui, |ui| {
@@ -1071,6 +1100,14 @@ impl CapApp {
             let logo = egui::Image::new((self.logo.id(), vec2(62.0, 62.0)))
                 .corner_radius(CornerRadius::same(16));
             ui.put(rect, logo);
+        });
+        ui.add_space(10.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 10.0;
+            if paint_button(ui, 200.0, 36.0, "Buscar actualización", c_card(), c_text(), Some(c_border()), 10, 13.0, true).clicked() {
+                update::check_now(ui.ctx().clone(), self.update.clone());
+            }
+            ui.label(rtext(format!("Versión {}", update::CURRENT_VERSION), 12.0, c_muted()));
         });
         self.render_update_banner(ui);
         ui.add_space(18.0);
