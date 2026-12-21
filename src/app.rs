@@ -1334,11 +1334,20 @@ impl CapApp {
                     } else {
                         (fmt_clock(elapsed), c_muted())
                     };
-                    ui.label(rtext(
-                        format!("⏱ {} · {} resp.", txt, answered_count),
-                        13.0,
-                        col,
-                    ));
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 5.0;
+                        let (cr, _) = ui.allocate_exact_size(vec2(14.0, 16.0), Sense::hover());
+                        let p = ui.painter_at(cr);
+                        let c = cr.center();
+                        p.circle_stroke(c, 6.0, Stroke::new(1.4, col));
+                        p.line_segment([c, pos2(c.x, c.y - 3.2)], Stroke::new(1.4, col));
+                        p.line_segment([c, pos2(c.x + 2.6, c.y + 1.4)], Stroke::new(1.4, col));
+                        ui.label(rtext(
+                            format!("{} · {} resp.", txt, answered_count),
+                            13.0,
+                            col,
+                        ));
+                    });
                 },
             );
             if theme_toggle_button(ui).on_hover_text("Cambiar tema").clicked() {
@@ -1502,20 +1511,20 @@ impl CapApp {
         let mut finish_confirm = false;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
-            if footer_button(ui, prev_w, 56.0, "◀  Anterior", FooterKind::Prev, prev_enabled).clicked()
+            if footer_button(ui, prev_w, 56.0, "Anterior", FooterKind::Prev, prev_enabled).clicked()
                 && prev_enabled
             {
                 action = SessionAction::Goto(cur - 1);
             }
-            if footer_button(ui, fin_w, 56.0, "✔  Finalizar", FooterKind::Finish, !time_up).clicked()
+            if footer_button(ui, fin_w, 56.0, "Finalizar", FooterKind::Finish, !time_up).clicked()
                 && !time_up
             {
                 finish_confirm = true;
             }
             let next_label = if is_last || time_up {
-                "Ver resultados  ▶"
+                "Ver resultados"
             } else {
-                "Siguiente  ▶"
+                "Siguiente"
             };
             if footer_button(ui, next_w, 56.0, next_label, FooterKind::Next, !time_up).clicked()
                 && !time_up
@@ -2844,7 +2853,43 @@ fn footer_button(
         FooterKind::Finish => 14.5,
         FooterKind::Prev => 13.5,
     };
-    p.text(rect.center(), Align2::CENTER_CENTER, label, f_semi(size), text_col);
+    // Icono dibujado (triángulo o visto) + texto, centrados en el botón.
+    let galley = p.layout(label.to_owned(), f_semi(size), text_col, f32::INFINITY);
+    let tw = galley.size().x;
+    let th = galley.size().y;
+    let icon_w = 14.0;
+    let gap = 7.0;
+    let total_w = icon_w + gap + tw;
+    let x0 = rect.center().x - total_w / 2.0;
+    let cy = rect.center().y;
+    let icon_cx = x0 + icon_w / 2.0;
+    match kind {
+        FooterKind::Prev | FooterKind::Next => {
+            let dir = if matches!(kind, FooterKind::Next) { 1.0 } else { -1.0 };
+            let r = 6.5;
+            p.add(Shape::convex_polygon(
+                vec![
+                    pos2(icon_cx + dir * r, cy),
+                    pos2(icon_cx - dir * r * 0.65, cy - r * 0.95),
+                    pos2(icon_cx - dir * r * 0.65, cy + r * 0.95),
+                ],
+                text_col,
+                Stroke::NONE,
+            ));
+        }
+        FooterKind::Finish => {
+            let w = 1.9;
+            p.line_segment(
+                [pos2(icon_cx - 6.0, cy + 0.5), pos2(icon_cx - 1.8, cy + 4.6)],
+                Stroke::new(w, text_col),
+            );
+            p.line_segment(
+                [pos2(icon_cx - 1.8, cy + 4.6), pos2(icon_cx + 6.4, cy - 4.6)],
+                Stroke::new(w, text_col),
+            );
+        }
+    }
+    p.galley(pos2(x0 + icon_w + gap, cy - th / 2.0), galley, text_col);
     if hover {
         ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
     }
