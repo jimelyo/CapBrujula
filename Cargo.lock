@@ -599,13 +599,14 @@ dependencies = [
 
 [[package]]
 name = "capbrujula"
-version = "1.0.14"
+version = "1.0.15"
 dependencies = [
  "android_logger",
  "chrono",
  "eframe",
  "jni 0.21.1",
  "log",
+ "native-tls",
  "ndk-context",
  "serde",
  "serde_json",

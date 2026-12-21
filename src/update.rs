@@ -152,10 +152,16 @@ struct ReleaseInfo {
 
 #[cfg(not(target_os = "android"))]
 fn agent() -> ureq::Agent {
-    ureq::AgentBuilder::new()
+    let builder = ureq::AgentBuilder::new()
         .timeout(std::time::Duration::from_secs(20))
-        .user_agent(&format!("CapBrujula/{}", CURRENT_VERSION))
-        .build()
+        .user_agent(&format!("CapBrujula/{}", CURRENT_VERSION));
+    // En Windows ureq no usa native-tls si no se le pasa el conector a mano.
+    #[cfg(windows)]
+    let builder = match native_tls::TlsConnector::new() {
+        Ok(c) => builder.tls_connector(std::sync::Arc::new(c)),
+        Err(_) => builder,
+    };
+    builder.build()
 }
 
 /// Descarga una URL (Android usa HttpURLConnection por JNI; el resto, ureq).

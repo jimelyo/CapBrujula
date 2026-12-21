@@ -10,8 +10,8 @@ Funciona en **Android** y **Windows**.
 
 ## Descargar
 
-- **Windows (x64)**: [CapBrujula-Windows-x64.exe](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.14/CapBrujula-Windows-x64.exe)
-- **Android (arm64)**: [CapBrujula-Android-arm64.apk](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.14/CapBrujula-Android-arm64.apk)
+- **Windows (x64)**: [CapBrujula-Windows-x64.exe](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.15/CapBrujula-Windows-x64.exe)
+- **Android (arm64)**: [CapBrujula-Android-arm64.apk](https://github.com/jimelyo/CapBrujula/releases/download/v1.0.15/CapBrujula-Android-arm64.apk)
 
 ## Qué hace la aplicación
 

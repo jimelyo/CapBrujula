@@ -1,6 +1,6 @@
 [package]
 name = "capbrujula"
-version = "1.0.14"
+version = "1.0.15"
 edition = "2021"
 description = "Exámenes de formación de conductores profesionales (CAP) - Mercancías y Viajeros"
 authors = ["CapBrujula"]
@@ -38,6 +38,7 @@ eframe = { version = "0.31.1", features = ["wgpu"] }
 wgpu = { version = "24", default-features = false, features = ["dx12", "wgsl"] }
 windows-sys = { version = "0.59", features = ["Win32_UI_WindowsAndMessaging", "Win32_Foundation"] }
 ureq = { version = "2", default-features = false, features = ["native-tls", "gzip"] }
+native-tls = "0.2"
 
 [target.'cfg(all(unix, not(target_os = "android")))'.dependencies]
 ureq = { version = "2", default-features = false, features = ["tls", "gzip"] }
