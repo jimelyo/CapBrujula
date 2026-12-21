@@ -350,26 +350,26 @@ impl Modality {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CountChoice {
-    Ten,
     TwentyFive,
     Fifty,
+    Hundred,
     All,
 }
 
 impl CountChoice {
     fn label(self) -> &'static str {
         match self {
-            Self::Ten => "10",
             Self::TwentyFive => "25",
             Self::Fifty => "50",
+            Self::Hundred => "100",
             Self::All => "Todas",
         }
     }
     fn amount(self, available: usize) -> usize {
         match self {
-            Self::Ten => 10,
             Self::TwentyFive => 25,
             Self::Fifty => 50,
+            Self::Hundred => 100,
             Self::All => available,
         }
     }
@@ -540,7 +540,7 @@ impl CapApp {
             home_modality: Modality::Inicial,
             practice_sel: Vec::new(),
             practice_open: vec![Section::S1],
-            practice_count: CountChoice::Ten,
+            practice_count: CountChoice::TwentyFive,
             session: None,
             scroll_top: false,
             review_only_failed: false,
@@ -1412,7 +1412,7 @@ impl CapApp {
             let bw = ((w - gap * 3.0) / 4.0).max(56.0);
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
-                for c in [CountChoice::Ten, CountChoice::TwentyFive, CountChoice::Fifty, CountChoice::All] {
+                for c in [CountChoice::TwentyFive, CountChoice::Fifty, CountChoice::Hundred, CountChoice::All] {
                     let selc = self.practice_count == c;
                     if paint_button(
                         ui,
