@@ -26,7 +26,7 @@ Funciona en **Android** y **Windows**.
 - **Practicar por objetivos**: 10, 25, 50 o todas las preguntas de cualquier objetivo.
 - **Repasar fallos**: guarda las preguntas falladas y deja repetirlas hasta acertarlas. En corrección inmediata, el fallo se guarda al responder.
 - **Partidas guardadas**: cada test se guarda solo mientras lo haces. Si sales antes de terminar, puedes continuarlo o borrarlo desde «Partidas guardadas».
-- **Preguntas guardadas para repasar**: botón 🔖 en cada pregunta para marcarla y repasarla después desde «Preguntas guardadas».
+- **Preguntas guardadas para repasar**: botón 💾 en cada pregunta para marcarla y repasarla después desde «Preguntas guardadas».
 - **Botón Siguiente sin responder y mapa de preguntas**: permite saltar una pregunta sin contestar y abrir arriba el mapa de todas las preguntas para ir a cualquiera.
 - **Auto-actualización**: al iniciar comprueba si hay una versión nueva publicada en GitHub. En Windows la descarga y la instala al reiniciar; en Android abre la descarga en el navegador.
 - **Botón atrás de Android**: las teclas del móvil vuelven a la pantalla anterior igual que el botón de arriba.

@@ -1502,20 +1502,20 @@ impl CapApp {
         let mut finish_confirm = false;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
-            if footer_button(ui, prev_w, 56.0, "◀◀  Anterior", FooterKind::Prev, prev_enabled).clicked()
+            if footer_button(ui, prev_w, 56.0, "◀  Anterior", FooterKind::Prev, prev_enabled).clicked()
                 && prev_enabled
             {
                 action = SessionAction::Goto(cur - 1);
             }
-            if footer_button(ui, fin_w, 56.0, "✓  Finalizar", FooterKind::Finish, !time_up).clicked()
+            if footer_button(ui, fin_w, 56.0, "✔  Finalizar", FooterKind::Finish, !time_up).clicked()
                 && !time_up
             {
                 finish_confirm = true;
             }
             let next_label = if is_last || time_up {
-                "Ver resultados  ▶▶"
+                "Ver resultados  ▶"
             } else {
-                "Siguiente  ▶▶"
+                "Siguiente  ▶"
             };
             if footer_button(ui, next_w, 56.0, next_label, FooterKind::Next, !time_up).clicked()
                 && !time_up
@@ -2608,7 +2608,7 @@ fn menu_card(
         (
             "Preguntas guardadas",
             if saved_q_n == 0 {
-                "Marca preguntas con 🔖 para repasarlas aquí".to_string()
+                "Marca preguntas con 💾 para repasarlas aquí".to_string()
             } else {
                 format!("{} preguntas guardadas para repasar", saved_q_n)
             },
@@ -2851,7 +2851,7 @@ fn footer_button(
     resp
 }
 
-/// Botón de guardar la pregunta para repasar: solo un emoji (🔖 guardar / ⭐ guardada).
+/// Botón de guardar la pregunta para repasar: solo un emoji (💾 guardar).
 fn bookmark_button(ui: &mut Ui, saved: bool) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(44.0, 38.0), Sense::click());
     let p = ui.painter_at(rect);
@@ -2877,7 +2877,7 @@ fn bookmark_button(ui: &mut Ui, saved: bool) -> egui::Response {
     p.text(
         rect.center(),
         Align2::CENTER_CENTER,
-        if saved { "⭐" } else { "🔖" },
+        "💾",
         f_reg(20.0),
         c_navy(),
     );
