@@ -1,6 +1,6 @@
 [package]
 name = "capbrujula"
-version = "1.0.19"
+version = "1.0.20"
 edition = "2021"
 description = "Exámenes de formación de conductores profesionales (CAP) - Mercancías y Viajeros"
 authors = ["CapBrujula"]

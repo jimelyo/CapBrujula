@@ -2321,7 +2321,7 @@ fn question_map(ui: &mut Ui, sess: &Session, bank: &Bank, saved_cods: &[u32]) ->
         ui.label(rtext("Mapa de las preguntas", 12.0, c_muted()));
         ui.add_space(2.0);
         ui.label(rtext(
-            "Verde: contestada · borde ámbar: guardada para repasar · gris: sin contestar",
+            "Verde: contestada · rojo: fallada · borde ámbar: guardada para repasar · gris: sin contestar",
             11.0,
             c_muted(),
         ));
@@ -2335,9 +2335,21 @@ fn question_map(ui: &mut Ui, sess: &Session, bank: &Bank, saved_cods: &[u32]) ->
                     .questions
                     .get(sess.qids[i])
                     .map_or(false, |q| saved_cods.contains(&q.cod));
-                let (fill, tc, st) = if i == cur {
+                let ans = sess.answers.get(i).copied().flatten();
+                // En corrección inmediata ya se sabe si la respuesta es correcta o fallada.
+                let wrong = sess.immediate
+                    && ans.is_some_and(|a| {
+                        bank.questions
+                            .get(sess.qids[i])
+                            .is_some_and(|q| a != q.answer)
+                    });
+                let (fill, tc, st) = if wrong && i == cur {
+                    (c_red(), Color32::WHITE, Stroke::NONE)
+                } else if i == cur {
                     (c_green(), Color32::WHITE, Stroke::NONE)
-                } else if sess.answers.get(i).copied().flatten().is_some() {
+                } else if wrong {
+                    (c_red_bg(), c_red(), Stroke::NONE)
+                } else if ans.is_some() {
                     (c_green_bg(), c_green(), Stroke::NONE)
                 } else {
                     (c_soft(), c_muted(), Stroke::new(1.0, c_border()))
