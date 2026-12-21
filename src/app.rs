@@ -1647,7 +1647,24 @@ impl CapApp {
             ui.label(stext(&q.text, 20.0, c_navy()));
         });
 
-        // Opciones: una tarjeta por opción.
+        // Opciones: una tarjeta por opción. También se responde con A, B, C o D.
+        let key_choice: Option<usize> = if !revealed && !time_up {
+            ctx.input(|i| {
+                if i.key_pressed(egui::Key::A) {
+                    Some(0)
+                } else if i.key_pressed(egui::Key::B) {
+                    Some(1)
+                } else if i.key_pressed(egui::Key::C) {
+                    Some(2)
+                } else if i.key_pressed(egui::Key::D) {
+                    Some(3)
+                } else {
+                    None
+                }
+            })
+        } else {
+            None
+        };
         ui.add_space(12.0);
         for i in 0..4 {
             let style = if revealed {
@@ -1664,7 +1681,7 @@ impl CapApp {
                 OptStyle::Normal
             };
             let resp = option_row(ui, letter[i], &q.options[i], style, !revealed && !time_up);
-            if resp.clicked() {
+            if resp.clicked() || key_choice == Some(i) {
                 sess.answers[cur] = Some(i as u8);
                 if sess.immediate {
                     let ms = if i as u8 == q.answer {

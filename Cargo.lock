@@ -599,7 +599,7 @@ dependencies = [
 
 [[package]]
 name = "capbrujula"
-version = "1.0.18"
+version = "1.0.19"
 dependencies = [
  "android_logger",
  "chrono",
