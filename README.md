@@ -22,7 +22,7 @@ Funciona en **Android** y **Windows**.
 - **Simulacro oficial de 103 preguntas**: 75 de la parte común + 25 de la especialidad, más 3 de reserva que no puntúan. Siempre sale al menos una pregunta de cada objetivo del temario.
 - **Examen de ampliación**: 25 preguntas de la otra especialidad, también con todos sus objetivos.
 - **Puntuación oficial**: +1 por acierto, −0,5 por error, 0 en blanco. Se aprueba con 50 puntos.
-- **Corrección inmediata o al finalizar**: se elige antes de empezar cada test. En corrección inmediata, al acertar pasa solo a la siguiente pregunta en 2 segundos.
+- **Corrección inmediata o al finalizar**: se elige antes de empezar cada test. En corrección inmediata, al responder pasa solo a la siguiente pregunta: en 0,5 segundos si es correcta y en 1,5 segundos si es incorrecta. El test muestra arriba el número de pregunta, el tiempo y el botón del mapa, y abajo los botones Anterior, Finalizar y Siguiente para saltar la pregunta.
 - **Practicar por objetivos**: 10, 25, 50 o todas las preguntas de cualquier objetivo.
 - **Repasar fallos**: guarda las preguntas falladas y deja repetirlas hasta acertarlas. En corrección inmediata, el fallo se guarda al responder.
 - **Partidas guardadas**: cada test se guarda solo mientras lo haces. Si sales antes de terminar, puedes continuarlo o borrarlo desde «Partidas guardadas».

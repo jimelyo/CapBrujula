@@ -424,7 +424,7 @@ struct Session {
     confirm_finish: bool,
     review_all: bool,
     /// Corrección inmediata: instante en que se pasa solo a la siguiente pregunta
-    /// tras acertar (2 segundos después).
+    /// tras responder (0,5 s si es correcta y 1,5 s si es incorrecta).
     advance_at: Option<Instant>,
     /// Identificador de la partida guardada asociada.
     saved_key: i64,
@@ -462,8 +462,9 @@ impl Session {
     }
 }
 
-/// Milisegundos que se muestra una respuesta correcta antes de pasar a la siguiente.
-const AUTO_NEXT_MS: u64 = 2000;
+/// Milisegundos que se espera antes de pasar a la siguiente pregunta en corrección inmediata.
+const AUTO_NEXT_RIGHT_MS: u64 = 500;
+const AUTO_NEXT_WRONG_MS: u64 = 1500;
 
 struct Group {
     title: String,
@@ -490,6 +491,8 @@ pub struct CapApp {
     reset_confirm: bool,
     logo: egui::TextureHandle,
     update: UpdateHandle,
+    /// El usuario pulsó «Más tarde» en la actualización descargada: no se instala sola en esta sesión.
+    update_snoozed: bool,
 }
 
 impl CapApp {
@@ -545,6 +548,7 @@ impl CapApp {
             history_confirm_clear: false,
             reset_confirm: false,
             update: update::start_check(cc.egui_ctx.clone()),
+            update_snoozed: false,
         }
     }
 
@@ -857,8 +861,9 @@ impl CapApp {
             Ok(g) => g.clone(),
             Err(_) => return,
         };
-        let set_state = |s: UpdateState| {
-            if let Ok(mut g) = self.update.lock() {
+        let handle = self.update.clone();
+        let set_state = move |s: UpdateState| {
+            if let Ok(mut g) = handle.lock() {
                 *g = s;
             }
         };
@@ -903,6 +908,7 @@ impl CapApp {
                         }
                         if paint_button(ui, bw, 42.0, "Más tarde", c_card(), c_text(), Some(c_border()), 12, 13.5, true).clicked() {
                             set_state(UpdateState::None);
+                            self.update_snoozed = true;
                         }
                     });
                 });
@@ -1056,13 +1062,10 @@ impl CapApp {
                 ui.label(rtext(sub, 13.5, c_muted()));
             });
             if theme_toggle_button(ui).on_hover_text("Cambiar tema").clicked() {
-                let nd = !dark();
-                set_dark_theme(nd);
-                ui.ctx().set_theme(if nd { egui::ThemePreference::Dark } else { egui::ThemePreference::Light });
-                self.persisted.theme = Some(if nd { "dark".into() } else { "light".into() });
-                self.save_persisted();
-                setup_style(ui.ctx());
-                ui.ctx().request_repaint();
+                if let Some(t) = toggle_theme(ui.ctx()) {
+                    self.persisted.theme = Some(t);
+                    self.save_persisted();
+                }
             }
             let (rect, _) = ui.allocate_exact_size(vec2(62.0, 62.0), Sense::hover());
             let logo = egui::Image::new((self.logo.id(), vec2(62.0, 62.0)))
@@ -1273,7 +1276,7 @@ impl CapApp {
         }
         ctx.request_repaint_after(Duration::from_millis(500));
         let cur = sess.cur.min(total - 1);
-        // Auto-avance: tras acertar en corrección inmediata se espera 2 segundos.
+        // Auto-avance en corrección inmediata: 0,5 s si es correcta y 1,5 s si es incorrecta.
         let mut auto_next = false;
         if let Some(t) = sess.advance_at {
             let now = Instant::now();
@@ -1293,82 +1296,73 @@ impl CapApp {
         let has_limit = sess.time_limit_secs > 0;
         let remaining = sess.time_limit_secs.saturating_sub(elapsed);
         let time_up = has_limit && remaining == 0;
+        let answered_count = sess.answers.iter().filter(|a| a.is_some()).count();
+        let q_cod = bank.questions[sess.qids[cur]].cod;
+        let mut new_theme: Option<String> = None;
+        let mut toggle_saved = false;
 
-        // Top bar
+        // Barra superior: cerrar, número de pregunta y estado, y botones de tema, guardar y mapa.
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
-            if paint_button(ui, 86.0, 38.0, "< Salir", c_card(), c_text(), Some(c_border()), 12, 13.5, true).clicked() {
+            if close_button(ui).on_hover_text("Salir del test").clicked() {
                 action = SessionAction::Exit;
             }
-            let map_open = sess.show_map;
-            if paint_button(
-                ui,
-                82.0,
-                38.0,
-                "Mapa",
-                if map_open { c_green_bg() } else { c_card() },
-                if map_open { c_green() } else { c_text() },
-                Some(if map_open { c_green_line() } else { c_border() }),
-                12,
-                13.0,
-                true,
-            )
-            .on_hover_text("Mapa de las preguntas")
-            .clicked()
-            {
-                sess.show_map = !sess.show_map;
-            }
-            let timer_w = 96.0;
-            let title_w = (w - 86.0 - 82.0 - timer_w - 24.0).max(40.0);
+            let right_w = 40.0 * 3.0 + 6.0 * 2.0 + 4.0;
+            let info_w = (w - 40.0 - right_w - 8.0).max(60.0);
             ui.allocate_ui_with_layout(
-                vec2(title_w, 38.0),
-                egui::Layout::left_to_right(egui::Align::Center),
+                vec2(info_w, 48.0),
+                egui::Layout::top_down(egui::Align::Min),
                 |ui| {
-                    ui.add(
-                        egui::Label::new(stext(sess.title.clone(), 14.0, c_navy())).truncate(),
-                    );
-                },
-            );
-            ui.allocate_ui_with_layout(
-                vec2(timer_w, 38.0),
-                egui::Layout::right_to_left(egui::Align::Center),
-                |ui| {
+                    ui.spacing_mut().item_spacing = vec2(8.0, 2.0);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        ui.label(btext(format!("{} / {}", cur + 1, total), 20.0, c_navy()));
+                        if sess.immediate {
+                            chip(ui, "INMEDIATA", c_green_bg(), c_green());
+                        } else {
+                            chip(ui, "EXAMEN", c_amber_bg(), c_amber());
+                        }
+                        if cur >= sess.scoring {
+                            chip(ui, "RESERVA", c_amber_bg(), c_amber());
+                        }
+                    });
                     let (txt, col) = if has_limit {
                         (
-                            fmt_time(remaining),
-                            if remaining < 60 { c_red() } else { c_navy() },
+                            fmt_clock(remaining),
+                            if remaining < 60 { c_red() } else { c_muted() },
                         )
                     } else {
-                        (fmt_time(elapsed), c_navy())
+                        (fmt_clock(elapsed), c_muted())
                     };
-                    ui.label(btext(txt, 16.0, col));
+                    ui.label(rtext(
+                        format!("⏱ {} · {} resp.", txt, answered_count),
+                        13.0,
+                        col,
+                    ));
                 },
             );
+            if theme_toggle_button(ui).on_hover_text("Cambiar tema").clicked() {
+                new_theme = toggle_theme(ctx);
+            }
+            if bookmark_button(ui, saved_cods.contains(&q_cod)).clicked() {
+                toggle_saved = true;
+            }
+            let map_open = sess.show_map;
+            if map_button(ui, map_open).clicked() {
+                sess.show_map = !sess.show_map;
+            }
         });
 
-        // Progress
-        ui.add_space(10.0);
-        let answered_count = sess.answers.iter().filter(|a| a.is_some()).count();
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = vec2(8.0, 4.0);
-            ui.label(stext(format!("Pregunta {} de {}", cur + 1, total), 14.0, c_text()));
-            ui.label(rtext(format!("· {} contestadas", answered_count), 12.5, c_muted()));
-            if cur >= sess.scoring {
-                chip(ui, "RESERVA · No puntúa", c_amber_bg(), c_amber());
-            }
-            if has_limit {
-                ui.label(rtext("· tiempo restante", 12.0, c_muted()));
-            }
-        });
+        // Barra de progreso fina.
         ui.add_space(6.0);
-        let (bar_rect, _) = ui.allocate_exact_size(vec2(w, 8.0), Sense::hover());
+        let (bar_rect, _) = ui.allocate_exact_size(vec2(w, 5.0), Sense::hover());
         {
             let p = ui.painter_at(bar_rect);
-            p.rect_filled(bar_rect, CornerRadius::same(4), c_soft_2());
+            p.rect_filled(bar_rect, CornerRadius::same(3), c_soft_2());
             let frac = (cur as f32 + 1.0) / total as f32;
             if frac > 0.0 {
                 let fr = Rect::from_min_size(bar_rect.min, vec2(bar_rect.width() * frac, bar_rect.height()));
-                p.rect_filled(fr, CornerRadius::same(4), if cur >= sess.scoring { Color32::from_rgb(230, 160, 40) } else { c_green() });
+                p.rect_filled(fr, CornerRadius::same(3), if cur >= sess.scoring { Color32::from_rgb(230, 160, 40) } else { c_green() });
             }
         }
 
@@ -1380,249 +1374,227 @@ impl CapApp {
             });
         }
 
-        // Question card
+        // Tarjeta de la pregunta.
         ui.add_space(14.0);
         let q = &bank.questions[sess.qids[cur]];
         let answered_opt = sess.answers[cur];
         let revealed = sess.immediate && answered_opt.is_some();
-        let q_place = q.section.place();
         let q_title = objective_title(q.objective);
-        let q_saved = saved_cods.contains(&q.cod);
-        let mut toggle_saved = false;
 
-        surface(c_card(), 20, 20, Stroke::new(1.0, c_border())).show(ui, |ui| {
+        surface(c_card(), 20, 22, Stroke::new(1.0, c_border())).show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                chip(ui, q_place, c_soft_2(), c_muted());
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                chip(ui, &format!("COD: {}", q.cod), c_soft_2(), c_navy());
                 if !q.objective.is_empty() {
-                    chip(
-                        ui,
-                        &format!("{} · {}", key_label(q.objective), q_title),
-                        c_soft_2(),
-                        c_muted(),
+                    let ow = (ui.available_width() - 2.0).max(40.0);
+                    ui.allocate_ui_with_layout(
+                        vec2(ow, 24.0),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            ui.add(
+                                egui::Label::new(rtext(
+                                    format!("{} · {}", key_label(q.objective), q_title),
+                                    13.5,
+                                    c_muted(),
+                                ))
+                                .truncate(),
+                            );
+                        },
                     );
                 }
             });
-            ui.add_space(8.0);
-            let save_resp = bookmark_button(ui, q_saved);
-            if save_resp.clicked() {
-                toggle_saved = true;
-            }
-            ui.add_space(10.0);
-            ui.label(mtext(&q.text, 17.5, c_navy()));
-            ui.add_space(16.0);
-
-            for i in 0..4 {
-                let style = if revealed {
-                    if i as u8 == q.answer {
-                        OptStyle::Correct
-                    } else if Some(i as u8) == answered_opt {
-                        OptStyle::Wrong
-                    } else {
-                        OptStyle::Dim
-                    }
-                } else if Some(i as u8) == answered_opt {
-                    OptStyle::Selected
-                } else {
-                    OptStyle::Normal
-                };
-                let resp = option_row(ui, letter[i], &q.options[i], style, !revealed && !time_up);
-                if resp.clicked() {
-                    sess.answers[cur] = Some(i as u8);
-                    if sess.immediate {
-                        if i as u8 == q.answer {
-                            sess.advance_at = Some(Instant::now() + Duration::from_millis(AUTO_NEXT_MS));
-                            ctx.request_repaint_after(Duration::from_millis(AUTO_NEXT_MS));
-                        } else {
-                            sess.advance_at = None;
-                        }
-                    }
-                    answer_record = Some((q.cod, i as u8 == q.answer));
-                    dirty = true;
-                }
-                ui.add_space(8.0);
-            }
-
-            if revealed {
-                let correct = answered_opt == Some(q.answer);
-                let (exp_fill, exp_stroke, title_col) = if correct {
-                    (c_green_tint(), c_green_line(), c_green())
-                } else {
-                    (c_red_bg(), c_red_line(), c_red())
-                };
-                surface(exp_fill, 16, 16, Stroke::new(1.0, exp_stroke)).show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    ui.label(btext(
-                        if correct { "Respuesta correcta" } else { "Respuesta incorrecta" },
-                        14.5,
-                        title_col,
-                    ));
-                    ui.add_space(4.0);
-                    ui.label(rtext(
-                        format!(
-                            "Respuesta correcta: {} - {}",
-                            letter[q.answer as usize], q.options[q.answer as usize]
-                        ),
-                        13.5,
-                        c_text(),
-                    ));
-                    if let Some(a) = answered_opt {
-                        if a != q.answer {
-                            ui.add_space(2.0);
-                            ui.label(rtext(
-                                format!(
-                                    "Tu respuesta: {} - {}",
-                                    letter[a as usize], q.options[a as usize]
-                                ),
-                                13.5,
-                                c_red(),
-                            ));
-                        }
-                    }
-                    if !q.norma.is_empty() {
-                        ui.add_space(6.0);
-                        ui.label(rtext(format!("Norma: {}", q.norma), 12.5, c_muted()));
-                    }
-                    if !q.referencia.is_empty()
-                        && q.referencia != "Sin referencias doctrinales"
-                        && q.referencia != q.norma
-                    {
-                        ui.label(rtext(format!("Referencia doctrinal: {}", q.referencia), 12.5, c_muted()));
-                    }
-                });
-            }
+            ui.add_space(12.0);
+            ui.label(stext(&q.text, 20.0, c_navy()));
         });
 
-        let q_cod = q.cod;
-
-        // Footer
+        // Opciones: una tarjeta por opción.
         ui.add_space(12.0);
-        if sess.immediate {
-            if sess.answers[cur].is_some() || time_up {
-                let is_last = cur + 1 >= total;
-                let label = if is_last || time_up { "Ver resultados" } else { "Siguiente pregunta >" };
-                if paint_button(ui, w, 52.0, label, c_green(), Color32::WHITE, None, 14, 15.5, true).clicked() {
-                    if is_last || time_up {
-                        action = SessionAction::Finish;
-                    } else {
-                        action = SessionAction::Goto(cur + 1);
-                    }
-                }
-                if let Some(t) = sess.advance_at {
-                    let left = t.saturating_duration_since(Instant::now()).as_millis() as u64;
-                    let secs = ((left + 999) / 1000).max(1);
-                    ui.add_space(6.0);
-                    ui.label(rtext(
-                        if is_last {
-                            format!("Respuesta correcta. Resultados en {} s…", secs)
-                        } else {
-                            format!("Respuesta correcta. Siguiente pregunta en {} s…", secs)
-                        },
-                        12.0,
-                        c_muted(),
-                    ));
-                }
-            } else {
-                let is_last = cur + 1 >= total;
-                let label = if is_last {
-                    "Ver resultados"
+        for i in 0..4 {
+            let style = if revealed {
+                if i as u8 == q.answer {
+                    OptStyle::Correct
+                } else if Some(i as u8) == answered_opt {
+                    OptStyle::Wrong
                 } else {
-                    "Siguiente sin responder >"
-                };
-                if paint_button(ui, w, 46.0, label, c_card(), c_text(), Some(c_border()), 13, 14.0, true).clicked() {
-                    if is_last {
-                        action = SessionAction::Finish;
+                    OptStyle::Dim
+                }
+            } else if Some(i as u8) == answered_opt {
+                OptStyle::Selected
+            } else {
+                OptStyle::Normal
+            };
+            let resp = option_row(ui, letter[i], &q.options[i], style, !revealed && !time_up);
+            if resp.clicked() {
+                sess.answers[cur] = Some(i as u8);
+                if sess.immediate {
+                    let ms = if i as u8 == q.answer {
+                        AUTO_NEXT_RIGHT_MS
                     } else {
-                        action = SessionAction::Goto(cur + 1);
+                        AUTO_NEXT_WRONG_MS
+                    };
+                    sess.advance_at = Some(Instant::now() + Duration::from_millis(ms));
+                    ctx.request_repaint_after(Duration::from_millis(ms));
+                }
+                answer_record = Some((q.cod, i as u8 == q.answer));
+                dirty = true;
+            }
+            ui.add_space(12.0);
+        }
+
+        if revealed {
+            let correct = answered_opt == Some(q.answer);
+            let (exp_fill, exp_stroke, title_col) = if correct {
+                (c_green_tint(), c_green_line(), c_green())
+            } else {
+                (c_red_bg(), c_red_line(), c_red())
+            };
+            surface(exp_fill, 16, 16, Stroke::new(1.0, exp_stroke)).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(btext(
+                    if correct { "Respuesta correcta" } else { "Respuesta incorrecta" },
+                    14.5,
+                    title_col,
+                ));
+                ui.add_space(4.0);
+                ui.label(rtext(
+                    format!(
+                        "Respuesta correcta: {} - {}",
+                        letter[q.answer as usize], q.options[q.answer as usize]
+                    ),
+                    13.5,
+                    c_text(),
+                ));
+                if let Some(a) = answered_opt {
+                    if a != q.answer {
+                        ui.add_space(2.0);
+                        ui.label(rtext(
+                            format!(
+                                "Tu respuesta: {} - {}",
+                                letter[a as usize], q.options[a as usize]
+                            ),
+                            13.5,
+                            c_red(),
+                        ));
                     }
                 }
-                ui.add_space(6.0);
+                if !q.norma.is_empty() {
+                    ui.add_space(6.0);
+                    ui.label(rtext(format!("Norma: {}", q.norma), 12.5, c_muted()));
+                }
+                if !q.referencia.is_empty()
+                    && q.referencia != "Sin referencias doctrinales"
+                    && q.referencia != q.norma
+                {
+                    ui.label(rtext(format!("Referencia doctrinal: {}", q.referencia), 12.5, c_muted()));
+                }
+            });
+            ui.add_space(12.0);
+        }
+
+        // Pie: Anterior · Finalizar · Siguiente (como en la foto).
+        let gap = 10.0;
+        let prev_w = (w * 0.24).max(92.0);
+        let next_w = (w * 0.34).max(120.0);
+        let fin_w = (w - prev_w - next_w - gap * 2.0).max(90.0);
+        let is_last = cur + 1 >= total;
+        let prev_enabled = cur > 0 && !time_up;
+        let mut finish_confirm = false;
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = gap;
+            if footer_button(ui, prev_w, 56.0, "◀◀  Anterior", FooterKind::Prev, prev_enabled).clicked()
+                && prev_enabled
+            {
+                action = SessionAction::Goto(cur - 1);
+            }
+            if footer_button(ui, fin_w, 56.0, "✓  Finalizar", FooterKind::Finish, !time_up).clicked()
+                && !time_up
+            {
+                finish_confirm = true;
+            }
+            let next_label = if is_last || time_up {
+                "Ver resultados  ▶▶"
+            } else {
+                "Siguiente  ▶▶"
+            };
+            if footer_button(ui, next_w, 56.0, next_label, FooterKind::Next, !time_up).clicked()
+                && !time_up
+            {
+                if is_last {
+                    action = SessionAction::Finish;
+                } else {
+                    action = SessionAction::Goto(cur + 1);
+                }
+            }
+        });
+        if finish_confirm {
+            if sess.answers.iter().all(|a| a.is_some()) {
+                action = SessionAction::Finish;
+            } else {
+                sess.confirm_finish = true;
+            }
+        }
+
+        // Aviso de auto-avance en corrección inmediata.
+        if sess.immediate {
+            if let Some(t) = sess.advance_at {
+                let left_ms = t.saturating_duration_since(Instant::now()).as_millis() as u64;
+                let s = format!("{:.1}", left_ms as f32 / 1000.0).replace('.', ",");
+                let msg = if sess.answers[cur] == Some(q.answer) {
+                    if is_last {
+                        format!("Respuesta correcta. Resultados en {} s…", s)
+                    } else {
+                        format!("Respuesta correcta. Siguiente pregunta en {} s…", s)
+                    }
+                } else if is_last {
+                    format!("Respuesta incorrecta. Resultados en {} s…", s)
+                } else {
+                    format!("Respuesta incorrecta. Siguiente pregunta en {} s…", s)
+                };
+                ui.add_space(8.0);
+                ui.label(rtext(msg, 12.5, c_muted()));
+            } else if sess.answers[cur].is_none() && !time_up {
+                ui.add_space(8.0);
                 ui.label(rtext(
-                    "Selecciona una respuesta o pasa a la siguiente sin responder. La corrección es inmediata.",
+                    "Selecciona una respuesta o pulsa «Siguiente» para saltar la pregunta.",
                     12.5,
                     c_muted(),
                 ));
             }
-        } else {
-            let bsp = 10.0;
-            let bw = ((w - bsp) / 2.0).max(84.0);
-            let is_last = cur + 1 >= total;
-            let finish_label = match sess.kind {
-                SessionKind::Exam(_, _) => "Finalizar examen",
-                _ => "Finalizar y corregir",
-            };
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = bsp;
-                if paint_button(
-                    ui,
-                    bw,
-                    50.0,
-                    "< Anterior",
-                    c_card(),
-                    c_text(),
-                    Some(c_border()),
-                    14,
-                    14.5,
-                    cur > 0 && !time_up,
-                )
-                .clicked()
-                    && cur > 0
-                {
-                    action = SessionAction::Goto(cur - 1);
-                }
-                let next_label = if is_last { finish_label } else { "Siguiente >" };
-                if paint_button(
-                    ui,
-                    bw,
-                    50.0,
-                    next_label,
-                    c_green(),
-                    Color32::WHITE,
-                    None,
-                    14,
-                    14.5,
-                    !time_up,
-                )
-                .clicked()
-                {
-                    if is_last {
-                        sess.confirm_finish = true;
-                    } else {
-                        action = SessionAction::Goto(cur + 1);
-                    }
-                }
-            });
+        }
 
+        // Confirmación antes de finalizar si quedan preguntas sin responder.
+        if sess.confirm_finish && !time_up {
+            let unanswered = sess.answers.iter().filter(|a| a.is_none()).count();
+            ui.add_space(12.0);
+            surface(c_amber_bg(), 16, 16, Stroke::new(1.0, c_amber_line())).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(mtext(
+                    format!(
+                        "¿Finalizar ya? Quedan {} preguntas sin contestar. Las no contestadas no puntúan.",
+                        unanswered
+                    ),
+                    13.0,
+                    c_text(),
+                ));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 10.0;
+                    if paint_button(ui, 150.0, 42.0, "Sí, finalizar", c_green(), Color32::WHITE, None, 12, 14.0, true).clicked() {
+                        action = SessionAction::Finish;
+                    }
+                    if paint_button(ui, 110.0, 42.0, "Cancelar", c_card(), c_text(), Some(c_border()), 12, 14.0, true).clicked() {
+                        sess.confirm_finish = false;
+                    }
+                });
+            });
+        }
+
+        // Mapa de preguntas: en corrección normal siempre visible al final.
+        if !sess.immediate {
             ui.add_space(14.0);
             if let Some(i) = question_map(ui, sess, bank, &saved_cods) {
                 action = SessionAction::Goto(i);
-            }
-
-            if sess.confirm_finish && !time_up {
-                let unanswered = sess.answers.iter().filter(|a| a.is_none()).count();
-                ui.add_space(12.0);
-                surface(c_amber_bg(), 16, 16, Stroke::new(1.0, c_amber_line())).show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    ui.label(mtext(
-                        format!(
-                            "¿Finalizar ya? Quedan {} preguntas sin contestar. Las no contestadas no puntúan.",
-                            unanswered
-                        ),
-                        13.0,
-                        c_text(),
-                    ));
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 10.0;
-                        if paint_button(ui, 150.0, 42.0, "Sí, finalizar", c_green(), Color32::WHITE, None, 12, 14.0, true).clicked() {
-                            action = SessionAction::Finish;
-                        }
-                        if paint_button(ui, 110.0, 42.0, "Cancelar", c_card(), c_text(), Some(c_border()), 12, 14.0, true).clicked() {
-                            sess.confirm_finish = false;
-                        }
-                    });
-                });
             }
         }
 
@@ -1642,6 +1614,11 @@ impl CapApp {
             } else {
                 action = SessionAction::Goto(cur + 1);
             }
+        }
+
+        if let Some(t) = new_theme {
+            self.persisted.theme = Some(t);
+            self.save_persisted();
         }
 
         let action_goto = matches!(action, SessionAction::Goto(_));
@@ -2158,6 +2135,19 @@ impl eframe::App for CapApp {
                 if sys_dark != dark() {
                     set_dark_theme(sys_dark);
                     setup_style(ctx);
+                }
+            }
+        }
+        // Auto-actualización: si ya hay una versión nueva descargada y la app está en el inicio,
+        // se instala sola y se reinicia.
+        if !self.update_snoozed && self.session.is_none() && self.screen == Screen::Home {
+            let ready = self.update.lock().ok().and_then(|g| match &*g {
+                UpdateState::Ready { file, html_url, .. } => Some((file.clone(), html_url.clone())),
+                _ => None,
+            });
+            if let Some((file, html_url)) = ready {
+                if update::apply_update(&file, &html_url) {
+                    std::process::exit(0);
                 }
             }
         }
@@ -2722,6 +2712,145 @@ fn menu_card(
     clicked
 }
 
+/// Cambia el tema claro/oscuro y devuelve el valor que se guarda ("dark" o "light").
+fn toggle_theme(ctx: &egui::Context) -> Option<String> {
+    let nd = !dark();
+    set_dark_theme(nd);
+    ctx.set_theme(if nd { egui::ThemePreference::Dark } else { egui::ThemePreference::Light });
+    setup_style(ctx);
+    ctx.request_repaint();
+    Some(if nd { "dark".into() } else { "light".into() })
+}
+
+/// Botón de cerrar (X) de la barra superior del test.
+fn close_button(ui: &mut Ui) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
+    let p = ui.painter_at(rect);
+    let hover = resp.hovered();
+    if hover {
+        p.rect_filled(rect, CornerRadius::same(12), c_soft_2());
+    }
+    let col = if hover { c_navy() } else { c_text() };
+    let c = rect.center();
+    let r = 8.5;
+    p.line_segment([pos2(c.x - r, c.y - r), pos2(c.x + r, c.y + r)], Stroke::new(2.2, col));
+    p.line_segment([pos2(c.x + r, c.y - r), pos2(c.x - r, c.y + r)], Stroke::new(2.2, col));
+    if hover {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp
+}
+
+/// Botón del mapa de preguntas: cuadrícula de 4 cuadros (Verde si el mapa está abierto).
+fn map_button(ui: &mut Ui, open: bool) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
+    let p = ui.painter_at(rect);
+    let hover = resp.hovered();
+    let fill = if open {
+        c_green_bg()
+    } else if hover {
+        c_soft_2()
+    } else {
+        c_card()
+    };
+    let stroke = Stroke::new(
+        1.1,
+        if open {
+            c_green_line()
+        } else if hover {
+            c_green_line()
+        } else {
+            c_border()
+        },
+    );
+    p.rect(rect, CornerRadius::same(12), fill, stroke, StrokeKind::Inside);
+    let col = if open { c_green() } else { c_navy() };
+    let s = 5.0;
+    let t = 2.5;
+    let c = rect.center();
+    for (dx, dy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+        let q = Rect::from_center_size(
+            pos2(c.x + dx * (s + t) / 2.0, c.y + dy * (s + t) / 2.0),
+            vec2(s, s),
+        );
+        p.rect_filled(q, CornerRadius::same(1), col);
+    }
+    if hover {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp.on_hover_text(if open {
+        "Cerrar el mapa de preguntas"
+    } else {
+        "Mapa de las preguntas"
+    })
+}
+
+#[derive(Clone, Copy)]
+enum FooterKind {
+    Prev,
+    Finish,
+    Next,
+}
+
+/// Botón del pie del test (Anterior, Finalizar, Siguiente).
+fn footer_button(
+    ui: &mut Ui,
+    width: f32,
+    height: f32,
+    label: &str,
+    kind: FooterKind,
+    enabled: bool,
+) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(
+        vec2(width, height),
+        if enabled { Sense::click() } else { Sense::hover() },
+    );
+    let p = ui.painter_at(rect);
+    let hover = enabled && resp.hovered();
+    let (fill, text_col, border) = match kind {
+        FooterKind::Prev => {
+            if !enabled {
+                (Color32::TRANSPARENT, c_muted(), Some(c_border()))
+            } else if hover {
+                (c_soft_2(), c_navy(), Some(c_green_line()))
+            } else {
+                (c_card(), c_text(), Some(c_border()))
+            }
+        }
+        FooterKind::Finish => {
+            if hover {
+                (c_green_bg(), c_green(), Some(c_green_line()))
+            } else {
+                (c_green_tint(), c_green(), Some(c_green_line()))
+            }
+        }
+        FooterKind::Next => {
+            if !enabled {
+                (c_soft_2(), c_muted(), None)
+            } else if hover {
+                (c_green().gamma_multiply(0.9), Color32::WHITE, None)
+            } else {
+                (c_green(), Color32::WHITE, None)
+            }
+        }
+    };
+    let st = match border {
+        Some(c) => Stroke::new(1.1, c),
+        None => Stroke::NONE,
+    };
+    p.rect(rect, CornerRadius::same(16), fill, st, StrokeKind::Inside);
+    let size = match kind {
+        FooterKind::Next => 15.5,
+        FooterKind::Finish => 14.5,
+        FooterKind::Prev => 13.5,
+    };
+    p.text(rect.center(), Align2::CENTER_CENTER, label, f_semi(size), text_col);
+    if hover {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp
+}
+
 /// Botón de guardar la pregunta para repasar: solo un emoji (🔖 guardar / ⭐ guardada).
 fn bookmark_button(ui: &mut Ui, saved: bool) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(44.0, 38.0), Sense::click());
@@ -2810,7 +2939,7 @@ enum OptStyle {
 fn option_row(ui: &mut Ui, letter: &str, text: &str, style: OptStyle, enabled: bool) -> egui::Response {
     let width = ui.available_width();
     let (fill, border, text_col, badge_fill, badge_col) = match style {
-        OptStyle::Normal => (c_soft(), c_border(), c_navy(), c_soft_2(), c_muted()),
+        OptStyle::Normal => (c_card(), c_border(), c_navy(), c_soft_2(), c_muted()),
         OptStyle::Selected => (c_green_tint(), c_green_line(), c_navy(), c_green(), Color32::WHITE),
         OptStyle::Correct => (
             c_green_bg(),
@@ -2834,13 +2963,13 @@ fn option_row(ui: &mut Ui, letter: &str, text: &str, style: OptStyle, enabled: b
             c_muted(),
         ),
     };
-    let pad = 14.0;
-    let badge_w = 28.0;
-    let text_w = (width - pad * 2.0 - badge_w - 12.0).max(60.0);
+    let pad = 16.0;
+    let badge_w = 30.0;
+    let text_w = (width - pad * 2.0 - badge_w - 14.0).max(60.0);
     let galley = ui
         .painter()
-        .layout(text.to_owned(), f_med(14.5), text_col, text_w);
-    let h = (galley.size().y + pad * 2.0).max(52.0);
+        .layout(text.to_owned(), f_med(16.0), text_col, text_w);
+    let h = (galley.size().y + pad * 2.0).max(60.0);
     let (rect, resp) = ui.allocate_exact_size(
         vec2(width, h),
         if enabled { Sense::click() } else { Sense::hover() },
@@ -2855,19 +2984,16 @@ fn option_row(ui: &mut Ui, letter: &str, text: &str, style: OptStyle, enabled: b
     }
     p.rect(
         rect,
-        CornerRadius::same(14),
+        CornerRadius::same(22),
         bg,
         Stroke::new(if hovered { 1.6 } else { 1.1 }, bd),
         StrokeKind::Inside,
     );
-    let br = Rect::from_min_size(
-        pos2(rect.min.x + pad, rect.center().y - badge_w / 2.0),
-        vec2(badge_w, badge_w),
-    );
-    p.rect_filled(br, CornerRadius::same(8), badge_fill);
-    p.text(br.center(), Align2::CENTER_CENTER, letter, f_bold(13.0), badge_col);
+    let bc = pos2(rect.min.x + pad + badge_w / 2.0, rect.center().y);
+    p.circle_filled(bc, badge_w / 2.0, badge_fill);
+    p.text(bc, Align2::CENTER_CENTER, letter, f_bold(13.5), badge_col);
     let tp = pos2(
-        rect.min.x + pad + badge_w + 12.0,
+        rect.min.x + pad + badge_w + 14.0,
         rect.center().y - galley.size().y / 2.0,
     );
     p.galley(tp, galley, text_col);
@@ -3355,6 +3481,18 @@ fn fmt_time(secs: u64) -> String {
     let m = secs / 60;
     let s = secs % 60;
     format!("{:02}:{:02}", m, s)
+}
+
+/// Tiempo con horas cuando hace falta: "1:59:52" o "02:15".
+fn fmt_clock(secs: u64) -> String {
+    let h = secs / 3600;
+    let m = (secs % 3600) / 60;
+    let s = secs % 60;
+    if h > 0 {
+        format!("{}:{:02}:{:02}", h, m, s)
+    } else {
+        format!("{:02}:{:02}", m, s)
+    }
 }
 
 fn fmt_int(n: usize) -> String {

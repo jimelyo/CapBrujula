@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const RELEASES_PAGE: &str = "https://github.com/jimelyo/CapBrujula/releases/latest";
@@ -46,54 +47,55 @@ fn set_state(handle: &UpdateHandle, ctx: &eframe::egui::Context, state: UpdateSt
 pub fn start_check(ctx: eframe::egui::Context) -> UpdateHandle {
     let handle: UpdateHandle = Arc::new(Mutex::new(UpdateState::None));
     let h = handle.clone();
-    std::thread::spawn(move || {
-        let Some(info) = fetch_latest() else {
-            return; // sin conexión o error: no se muestra nada
-        };
-        if !is_newer(&info.version, CURRENT_VERSION) {
-            return;
-        }
-        #[cfg(windows)]
-        {
-            set_state(
-                &h,
-                &ctx,
-                UpdateState::Downloading {
-                    version: info.version.clone(),
-                },
-            );
-            match download_windows(&info.version, &info.asset_url) {
-                Some(file) => set_state(
-                    &h,
-                    &ctx,
-                    UpdateState::Ready {
-                        version: info.version,
-                        file,
-                        html_url: info.html_url,
-                    },
-                ),
-                None => set_state(
-                    &h,
-                    &ctx,
-                    UpdateState::Failed {
-                        version: info.version,
-                        html_url: info.html_url,
-                    },
-                ),
+    std::thread::spawn(move || loop {
+        if let Some(info) = fetch_latest() {
+            if is_newer(&info.version, CURRENT_VERSION) {
+                #[cfg(windows)]
+                {
+                    set_state(
+                        &h,
+                        &ctx,
+                        UpdateState::Downloading {
+                            version: info.version.clone(),
+                        },
+                    );
+                    match download_windows(&info.version, &info.asset_url) {
+                        Some(file) => set_state(
+                            &h,
+                            &ctx,
+                            UpdateState::Ready {
+                                version: info.version,
+                                file,
+                                html_url: info.html_url,
+                            },
+                        ),
+                        None => set_state(
+                            &h,
+                            &ctx,
+                            UpdateState::Failed {
+                                version: info.version,
+                                html_url: info.html_url,
+                            },
+                        ),
+                    }
+                }
+                #[cfg(not(windows))]
+                {
+                    set_state(
+                        &h,
+                        &ctx,
+                        UpdateState::Available {
+                            version: info.version,
+                            url: info.asset_url,
+                            html_url: info.html_url,
+                        },
+                    );
+                }
+                return;
             }
         }
-        #[cfg(not(windows))]
-        {
-            set_state(
-                &h,
-                &ctx,
-                UpdateState::Available {
-                    version: info.version,
-                    url: info.asset_url,
-                    html_url: info.html_url,
-                },
-            );
-        }
+        // Sin versión nueva (o sin conexión): se vuelve a mirar dentro de 30 minutos.
+        std::thread::sleep(Duration::from_secs(30 * 60));
     });
     handle
 }
