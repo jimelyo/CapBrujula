@@ -290,6 +290,7 @@ impl ExamType {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Modality {
     Inicial,
+    InicialPrimeras,
     Ampliacion,
 }
 
@@ -297,36 +298,38 @@ impl Modality {
     fn label(self) -> &'static str {
         match self {
             Self::Inicial => "CAP inicial",
+            Self::InicialPrimeras => "CAP inicial · Primeras 25",
             Self::Ampliacion => "Ampliación / promoción",
         }
     }
     fn sub(self) -> &'static str {
         match self {
             Self::Inicial => "100 preguntas · 2 horas",
+            Self::InicialPrimeras => "100 + 3 · 25 primeras de la especialidad",
             Self::Ampliacion => "25 preguntas · 30 minutos",
         }
     }
     fn scoring(self) -> usize {
         match self {
-            Self::Inicial => 100,
+            Self::Inicial | Self::InicialPrimeras => 100,
             Self::Ampliacion => 25,
         }
     }
     fn reserve(self) -> usize {
         match self {
-            Self::Inicial => 3,
+            Self::Inicial | Self::InicialPrimeras => 3,
             Self::Ampliacion => 0,
         }
     }
     fn time_limit(self) -> u64 {
         match self {
-            Self::Inicial => 120 * 60,
+            Self::Inicial | Self::InicialPrimeras => 120 * 60,
             Self::Ampliacion => 30 * 60,
         }
     }
     fn rules_line(self) -> &'static str {
         match self {
-            Self::Inicial => {
+            Self::Inicial | Self::InicialPrimeras => {
                 "103 preguntas: 75 comunes + 25 de especialidad + 3 de reserva · +1 acierto, -0,5 error · mínimo 50 puntos"
             }
             Self::Ampliacion => {
@@ -334,11 +337,20 @@ impl Modality {
             }
         }
     }
-    fn structure_line(self, t: ExamType) -> String {
+    fn structure_line(self, t: ExamType, mixed: bool) -> String {
         match self {
             Self::Inicial => format!(
                 "Estructura: 75 preguntas de la parte común + 25 de {} + 3 de reserva. Siempre sale al menos 1 pregunta de cada objetivo del temario oficial.",
                 t.label().to_lowercase()
+            ),
+            Self::InicialPrimeras => format!(
+                "Estructura: las 25 primeras preguntas de {} + 75 de la parte común + 3 de reserva. {}",
+                t.label().to_lowercase(),
+                if mixed {
+                    "Las 25 de especialidad van mezcladas en las 100."
+                } else {
+                    "Las 25 de especialidad van al principio, en el orden del banco."
+                }
             ),
             Self::Ampliacion => format!(
                 "Estructura: 25 preguntas de {} con al menos 1 pregunta de cada objetivo de la especialidad.",
@@ -397,7 +409,11 @@ impl SessionKind {
             Self::Exam(t, m) => format!(
                 "exam:{}:{}",
                 if t == ExamType::Viajeros { "v" } else { "m" },
-                if m == Modality::Ampliacion { "a" } else { "i" }
+                match m {
+                    Modality::Ampliacion => "a",
+                    Modality::InicialPrimeras => "p",
+                    Modality::Inicial => "i",
+                }
             ),
             Self::Practice => "practice".to_string(),
             Self::Review => "review".to_string(),
@@ -409,7 +425,11 @@ impl SessionKind {
         match parts.as_slice() {
             ["exam", t, m] => Self::Exam(
                 if *t == "v" { ExamType::Viajeros } else { ExamType::Mercancias },
-                if *m == "a" { Modality::Ampliacion } else { Modality::Inicial },
+                match *m {
+                    "a" => Modality::Ampliacion,
+                    "p" => Modality::InicialPrimeras,
+                    _ => Modality::Inicial,
+                },
             ),
             ["review"] => Self::Review,
             ["saved"] => Self::Saved,
@@ -481,6 +501,8 @@ pub struct CapApp {
     screen: Screen,
     home_type: ExamType,
     home_modality: Modality,
+    /// En «CAP inicial · Primeras 25»: las 25 de especialidad van mezcladas en las 100.
+    home_mixed: bool,
     practice_sel: Vec<&'static str>,
     practice_open: Vec<Section>,
     practice_count: CountChoice,
@@ -537,7 +559,8 @@ impl CapApp {
             persisted,
             screen: Screen::Home,
             home_type: ExamType::Mercancias,
-            home_modality: Modality::Inicial,
+            home_modality: Modality::InicialPrimeras,
+            home_mixed: true,
             practice_sel: Vec::new(),
             practice_open: vec![Section::S1],
             practice_count: CountChoice::TwentyFive,
@@ -667,7 +690,7 @@ impl CapApp {
             .questions
             .iter()
             .filter(|q| match m {
-                Modality::Inicial => t.sections().contains(&q.section),
+                Modality::Inicial | Modality::InicialPrimeras => t.sections().contains(&q.section),
                 Modality::Ampliacion => q.section == t.specialty_section(),
             })
             .count()
@@ -675,6 +698,10 @@ impl CapApp {
 
     // -- session starters ---------------------------------------------------
     fn start_exam(&mut self, t: ExamType, m: Modality) {
+        self.start_exam_mixed(t, m, self.home_mixed);
+    }
+
+    fn start_exam_mixed(&mut self, t: ExamType, m: Modality, mixed: bool) {
         let mut rng = Rng::new(seed());
         let mut scoring_ids: Vec<usize> = Vec::new();
         let mut reserve_ids: Vec<usize> = Vec::new();
@@ -690,6 +717,41 @@ impl CapApp {
                     &mut rng,
                 ));
                 shuffle(&mut scoring_ids, &mut rng);
+                // 3 preguntas de reserva: 2 comunes + 1 de especialidad (no puntúan).
+                let mut extra_common = select_random(self.bank, Section::S1, 2, &scoring_ids, &mut rng);
+                let mut extra_spec = select_random(
+                    self.bank,
+                    t.specialty_section(),
+                    1,
+                    &scoring_ids,
+                    &mut rng,
+                );
+                reserve_ids.append(&mut extra_common);
+                reserve_ids.append(&mut extra_spec);
+                shuffle(&mut reserve_ids, &mut rng);
+            }
+            Modality::InicialPrimeras => {
+                // 75 comunes (al menos 1 por objetivo) + las 25 primeras preguntas
+                // de la sección específica, en el orden del banco.
+                let spec_ids: Vec<usize> = self
+                    .bank
+                    .questions
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, q)| q.section == t.specialty_section())
+                    .map(|(i, _)| i)
+                    .take(25)
+                    .collect();
+                let mut common = select_by_objectives(self.bank, Section::S1, 75, &mut rng);
+                if mixed {
+                    scoring_ids.extend(common.drain(..));
+                    scoring_ids.extend(spec_ids);
+                    shuffle(&mut scoring_ids, &mut rng);
+                } else {
+                    scoring_ids.extend(spec_ids);
+                    shuffle(&mut common, &mut rng);
+                    scoring_ids.extend(common);
+                }
                 // 3 preguntas de reserva: 2 comunes + 1 de especialidad (no puntúan).
                 let mut extra_common = select_random(self.bank, Section::S1, 2, &scoring_ids, &mut rng);
                 let mut extra_spec = select_random(
@@ -1132,6 +1194,7 @@ impl CapApp {
 
         let mut sel_type = self.home_type;
         let mut sel_mod = self.home_modality;
+        let mut sel_mixed = self.home_mixed;
         let mut immediate = self.persisted.immediate;
         let mut imm_changed = false;
         let mut start = false;
@@ -1155,7 +1218,7 @@ impl CapApp {
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
                         ui.set_width(left_w);
-                        setup_card(ui, &mut sel_type, &mut sel_mod);
+                        setup_card(ui, &mut sel_type, &mut sel_mod, &mut sel_mixed);
                     },
                 );
                 ui.allocate_ui_with_layout(
@@ -1180,7 +1243,7 @@ impl CapApp {
                 );
             });
         } else {
-            setup_card(ui, &mut sel_type, &mut sel_mod);
+            setup_card(ui, &mut sel_type, &mut sel_mod, &mut sel_mixed);
             ui.add_space(14.0);
             correction_card(ui, &mut immediate, &mut imm_changed);
             ui.add_space(14.0);
@@ -1197,6 +1260,7 @@ impl CapApp {
 
         self.home_type = sel_type;
         self.home_modality = sel_mod;
+        self.home_mixed = sel_mixed;
         if imm_changed {
             self.persisted.immediate = immediate;
             self.save_persisted();
@@ -2532,7 +2596,7 @@ fn chip(ui: &mut Ui, text: &str, fill: Color32, color: Color32) {
     });
 }
 
-fn setup_card(ui: &mut Ui, sel_type: &mut ExamType, sel_mod: &mut Modality) {
+fn setup_card(ui: &mut Ui, sel_type: &mut ExamType, sel_mod: &mut Modality, sel_mixed: &mut bool) {
     surface(c_card(), 20, 22, Stroke::new(1.0, c_border())).show(ui, |ui| {
         ui.set_width(ui.available_width());
         step_header(
@@ -2581,16 +2645,16 @@ fn setup_card(ui: &mut Ui, sel_type: &mut ExamType, sel_mod: &mut Modality) {
         if two {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 12.0;
-                if choice_card(ui, cw, ch, ChoiceKind::Inicial, *sel_mod == Modality::Inicial).clicked() {
-                    new_mod = Some(Modality::Inicial);
+                if choice_card(ui, cw, ch, ChoiceKind::InicialPrimeras, *sel_mod == Modality::InicialPrimeras).clicked() {
+                    new_mod = Some(Modality::InicialPrimeras);
                 }
                 if choice_card(ui, cw, ch, ChoiceKind::Ampliacion, *sel_mod == Modality::Ampliacion).clicked() {
                     new_mod = Some(Modality::Ampliacion);
                 }
             });
         } else {
-            if choice_card(ui, cw, ch, ChoiceKind::Inicial, *sel_mod == Modality::Inicial).clicked() {
-                new_mod = Some(Modality::Inicial);
+            if choice_card(ui, cw, ch, ChoiceKind::InicialPrimeras, *sel_mod == Modality::InicialPrimeras).clicked() {
+                new_mod = Some(Modality::InicialPrimeras);
             }
             ui.add_space(10.0);
             if choice_card(ui, cw, ch, ChoiceKind::Ampliacion, *sel_mod == Modality::Ampliacion).clicked() {
@@ -2599,6 +2663,55 @@ fn setup_card(ui: &mut Ui, sel_type: &mut ExamType, sel_mod: &mut Modality) {
         }
         if let Some(m) = new_mod {
             *sel_mod = m;
+        }
+        if *sel_mod == Modality::InicialPrimeras {
+            ui.add_space(12.0);
+            ui.label(rtext(
+                "Las 25 preguntas son las primeras de la sección específica en el banco. Elige su posición en el examen:",
+                12.0,
+                c_muted(),
+            ));
+            ui.add_space(8.0);
+            let gap = 8.0;
+            let bw = ((inner - gap) / 2.0).max(90.0);
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = gap;
+                let mixed = *sel_mixed;
+                if paint_button(
+                    ui,
+                    bw,
+                    42.0,
+                    "Al principio",
+                    if !mixed { c_green_tint() } else { c_soft() },
+                    if !mixed { c_green() } else { c_text() },
+                    Some(if !mixed { c_green() } else { c_border() }),
+                    12,
+                    13.5,
+                    true,
+                )
+                .clicked()
+                    && mixed
+                {
+                    *sel_mixed = false;
+                }
+                if paint_button(
+                    ui,
+                    bw,
+                    42.0,
+                    "Mezcladas",
+                    if mixed { c_green_tint() } else { c_soft() },
+                    if mixed { c_green() } else { c_text() },
+                    Some(if mixed { c_green() } else { c_border() }),
+                    12,
+                    13.5,
+                    true,
+                )
+                .clicked()
+                    && !mixed
+                {
+                    *sel_mixed = true;
+                }
+            });
         }
         ui.add_space(18.0);
         let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
@@ -2612,7 +2725,7 @@ fn setup_card(ui: &mut Ui, sel_type: &mut ExamType, sel_mod: &mut Modality) {
             c_navy(),
         ));
         ui.add_space(8.0);
-        ui.label(rtext(sel_mod.structure_line(*sel_type), 11.5, c_muted()));
+        ui.label(rtext(sel_mod.structure_line(*sel_type, *sel_mixed), 11.5, c_muted()));
     });
 }
 
@@ -2883,6 +2996,7 @@ enum ChoiceKind {
     Mercancias,
     Viajeros,
     Inicial,
+    InicialPrimeras,
     Ampliacion,
 }
 
@@ -2892,6 +3006,7 @@ impl ChoiceKind {
             Self::Mercancias => "Mercancías",
             Self::Viajeros => "Viajeros",
             Self::Inicial => "CAP inicial",
+            Self::InicialPrimeras => "CAP inicial · Primeras 25",
             Self::Ampliacion => "Ampliación / promoción",
         }
     }
@@ -2900,6 +3015,7 @@ impl ChoiceKind {
             Self::Mercancias => "Camión C / C+E",
             Self::Viajeros => "Autobús D",
             Self::Inicial => "100 preguntas · 2 horas",
+            Self::InicialPrimeras => "100 + 3 · 25 primeras de la especialidad",
             Self::Ampliacion => "25 preguntas · 30 minutos",
         }
     }
@@ -2930,7 +3046,7 @@ fn choice_card(ui: &mut Ui, w: f32, h: f32, kind: ChoiceKind, selected: bool) ->
     match kind {
         ChoiceKind::Mercancias => truck_icon(&p, icon_rect),
         ChoiceKind::Viajeros => bus_icon(&p, icon_rect),
-        ChoiceKind::Inicial => memo_icon(&p, icon_rect),
+        ChoiceKind::Inicial | ChoiceKind::InicialPrimeras => memo_icon(&p, icon_rect),
         ChoiceKind::Ampliacion => arrows_icon(&p, icon_rect),
     }
 
